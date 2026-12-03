@@ -9,6 +9,8 @@ info:
     principaux endpoints déclarés dans le front web (🌐). Rien n'est supporté par JCDecaux ni par la
     Métropole de Lyon ; les endpoints, clés et formats peuvent changer sans préavis.
 
+    **Limite de débit** : toute route peut répondre `429 Too Many Requests` (README § 4.6).
+
     **Deux tokens cumulatifs** :
     - `Authorization: Taknv1 {clientToken}`, obtenu par `POST /auth/environments/PRD/client_tokens` (2 h) ;
     - `Identity: {keycloakAccessToken}`, access token OIDC de `https://iam.cyclocity.fr/realms/vls-default`
@@ -788,8 +790,8 @@ paths:
     get:
       tags: [Open data (GBFS)]
       operationId: gbfsV3File
-      summary: Fichier GBFS 3.0 (`station_status` TTL 1 s, `station_information` 300 s, autres 3600 s)
-      description: Répond sans authentification ; l'app Android 3.6.1 (`ug/j`) l'appelle quand même avec `Taknv1`.
+      summary: Fichier GBFS 3.0 (`station_status` TTL 5 s, `station_information` 300 s, autres 3600 s)
+      description: Répond sans authentification ; l'app Android 3.6.1 (`ug/j`) l'appelle quand même avec `Taknv1`. `station_status` est produit à chaque lecture et compressé à la demande (7,7 Ko en gzip) ; c'est le compteur le plus à jour (README § 5.2). Soumis à la limite de débit commune (`429`, README § 4.6).
       security: [{}, { Taknv1: [] }]
       x-status: live
       responses:
@@ -2468,6 +2470,8 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
+    TooManyRequests:
+      description: Limite de débit atteinte ; le blocage touche toutes les routes, GBFS compris, le temps de la fenêtre (README § 4.6).
     ForbiddenIdentity:
       description: Page HTML Tomcat, header `Identity` absent/invalide ou expiré, `accountId` invalide, ou compte supprimé (README § 6.5).
 
@@ -2713,7 +2717,9 @@ components:
               SCRAPPED,
               DELETED,
             ]
-        statusLabel: { type: string }
+        statusLabel:
+          type: string
+          description: Texte du serveur, en français quel que soit `Accept-Language`, qui ne suit pas toujours `status` (README § 8). Un vélo tout juste rendu sort `RENTED` / « Loué » le temps d'une lecture ; un vélo réservé reste `AVAILABLE` avec `isReserved` en `v4`, `RESERVED` en `v3`.
         hasBattery: { type: boolean }
         hasLock:
           type: boolean

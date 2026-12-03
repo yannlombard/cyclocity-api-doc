@@ -587,6 +587,7 @@ Un `403` avec page HTML Tomcat signale un `Identity` manquant/invalide ; un `401
 | `403` `{"message":"Invalid Takn"}`                                                                | Un JWT Keycloak a été mis dans `Authorization`                                                             | `Authorization` reçoit le client token (`Taknv1 ...`), `Identity` reçoit l'access token Keycloak              |
 | `403` `role.not.allowed`                                                                          | Aucun `Authorization` sur un endpoint qui l'exige                                                          | Ajouter `Authorization: Taknv1 ...`                                                                           |
 | `403` (ou coupure TLS) sur `/bikes`, `/stations`... depuis un script                              | `User-Agent: node` (défaut de Node.js/vitest) bloqué par le WAF                                            | Envoyer n'importe quel autre `User-Agent` (§ 4.3)                                                             |
+| `429 Too Many Requests` sur toutes les routes, GBFS compris | Trop de requêtes depuis une même adresse : le blocage n'épargne aucune route le temps de la fenêtre (§ 4.6) | Ralentir : 9 requêtes toutes les 8 s passent sans refus ; relire le GBFS plutôt que chaque station |
 | `406 Not Acceptable`                                                                              | Mauvais `Accept` (ex. `application/pdf` sur `/transactions/{id}/bill`)                                     | Utiliser le media-type versionné exact du § 4.1 ; pour les reçus, `POST .../periods/{id}/reports`             |
 | `415 Unsupported Media Type`                                                                      | `Accept: */*` (ou absent) sur `rewards/configurations`, `bikes/ratings`, `defects`, `transactions`         | Envoyer l'`Accept` versionné (`application/vnd.rewards.v5+json`, `application/vnd.bikes.v4+json`...)          |
 | `405 Method Not Allowed` sur `GET /faqs`, `GET /offers/{id}/price`                                | Mauvaise méthode                                                                                           | `POST /faqs/search` avec un corps ; `price` n'accepte pas `GET`                                               |
@@ -638,6 +639,17 @@ Lu dans l'APK 3.6.1 le 23/10/2026 (📱, `bh/a`, `wg/*`, `yg/a`). Tous les appel
 Les `POST /auth/...` du client token passent par un second client, avec `Accept-Language` et `User-Agent` seulement. Hors de ces en-têtes, une requête ne porte que ceux que son interface Retrofit déclare (§ 7.8) : **pas d'`Accept`** quand l'interface n'en déclare pas, et pour un corps sans `Content-Type` déclaré, celui du convertisseur Jackson, `application/json; charset=UTF-8`. Un `Content-Type` déclaré remplace ce dernier ; un `POST` sans `@Body` part avec un corps vide, sans `Content-Type`.
 
 ---
+
+### 4.6 Limite de débit
+
+L'API refuse par `429 Too Many Requests` un client trop pressé (relevé du 01/12/2026, depuis une seule adresse et un seul client token) :
+
+- **41 requêtes toutes les 5 s** (20 `GET /bikes?stationNumber=`, 20 `GET /stations/{n}` et le GBFS) : refusées environ 25 s sur 30. Le motif se répète : 20 `/bikes` passent, puis 9 ou 10, puis plus rien jusqu'à la fenêtre suivante. Hypothèse : une trentaine de `/bikes` par fenêtre de 30 s.
+- **Le blocage touche toutes les routes à la fois**, `station_status.json` compris, bien qu'il réponde sans authentification.
+- **22 requêtes toutes les 5 s sans `/bikes`** (GBFS, liste `/stations`, 20 `/stations/{n}`) pendant 5 min : aucun refus. **9 requêtes toutes les 8 s** (GBFS, 4 `/stations/{n}`, 4 `/bikes`) pendant 7 min : aucun refus.
+- Non déterminé : si le compte se fait par adresse ou par client token, et la taille exacte de la fenêtre.
+
+Après le relevé à 41 requêtes, la même machine n'a plus pu ouvrir de connexion TCP vers `api.cyclocity.fr`, `iam.cyclocity.fr` ni le site pendant plus d'une heure. La cause n'est pas établie ; un blocage de l'adresse au niveau réseau est l'hypothèse la plus simple. Un client qui veut tout le réseau relit le GBFS (§ 10.1), une requête de 7,7 Ko, plutôt que chaque station.
 
 ## 5. Référence des endpoints
 
@@ -876,6 +888,10 @@ curl -s https://api.cyclocity.fr/contracts/lyon/gbfs/v3/station_status.json | jq
   "zedSwVersion": "004.003"
 }
 ```
+
+**Quel compteur voit un vélo en premier.** Relevés du 01/12/2026 sur quatre stations à fort trafic, lues toutes les 6 à 8 s (84 lectures, 43 mouvements) : `num_vehicles_available` du GBFS (§ 10.1) vaut le nombre de vélos `AVAILABLE` et non réservés de `GET /bikes?stationNumber=`, à la lecture près. `GET /stations/{n}` donne le même chiffre, sauf sur un **retour**, qu'il compte parfois plus tard que le GBFS : de 6 à 44 s dans un relevé, 8 s dans l'autre, un retour sur trois ; jamais plus tôt. Les départs et les réservations sortent dans la même lecture des deux côtés. La liste `GET /stations` suit `GET /stations/{n}` (0,1 % de lectures différentes sur 20 stations pendant 5 min). L'open data JCDecaux (§ 10.2) est loin derrière : 36 s de retard médian, 223 s au pire, sur les mêmes stations.
+
+**Un vélo tout juste rendu passe par un état intermédiaire.** En `bikes.v4`, il sort d'abord avec son `stationNumber` mais `status: RENTED`, `statusLabel: "Loué"`, puis devient `AVAILABLE` / « Accroché » à la lecture suivante (moins de 8 s ; 4 retours sur 9). Le GBFS le compte dès la première. En `bikes.v3`, le même état a été vu `status: AVAILABLE` avec `statusLabel: "Loué"`. **`v3` et `v4` ne disent pas non plus une réservation de la même façon** : `v3` rend `status: RESERVED` (libellé « Accroché ») là où `v4` laisse `AVAILABLE` et lève `isReserved`. Les deux versions n'ont pas été lues côte à côte au même instant.
 
 **Les vélos hors service n'y figurent pas.** Le 28/09/2026, sur six stations où le GBFS comptait de 1 à 2 vélos accrochés mais indisponibles (`num_vehicles_disabled`, § 10.1), `GET /bikes?stationNumber=` n'a rendu que des vélos `AVAILABLE`, et un tableau vide là où aucun n'était disponible. Pour savoir qu'une station porte des vélos en panne, seul le GBFS le dit, sans leur numéro.
 
@@ -2584,11 +2600,13 @@ L'app appelle aussi, hors de cette API : l'open data JCDecaux (`api.jcdecaux.com
 
 **Statuts de vélo, en détail** (inventaire `GET /bikes` du 18/08/2026, 17 652 vélos : 13 346 `MECHANICAL`, 4 306 `ELECTRICAL`) :
 
-- `AVAILABLE` : libellé « Accroché » en station, « Inconnu » hors station ;
-- `RENTED` (« Loué »), `RESERVED`, `REGULATION` (« En régulation »), `OUTSIDE_STATION`, `NOT_RECOGNIZED` ;
-- maintenance : `MAINTENANCE`, `MAINTENANCE_HEAVY`, `TO_BE_REPARED` ;
-- stock : `NEW_BIKE_IN_STOCK`, `AVAILABLE_IN_STOCK`, `TRANSFERRED` (vers un autre contrat) ;
-- fin de vie : `DISMANTLED`, `DESTROYED`, `STOLEN` (647 vélos !), `SCRAPPED`, `DELETED`.
+- `AVAILABLE` : libellé « Accroché » en station, « Accroché » ou « Inconnu » hors station ;
+- `RENTED` (« Loué »), `RESERVED` (« Reserved », en anglais), `REGULATION` (« En régulation »), `OUTSIDE_STATION` (« Hors station »), `NOT_RECOGNIZED` (« Non reconnu ») ;
+- maintenance : `MAINTENANCE` (« En Maintenance »), `MAINTENANCE_HEAVY` (« Maintenance lourde »), `TO_BE_REPARED` (« A réparer atelier ») ;
+- stock : `NEW_BIKE_IN_STOCK` (« Nouveau vélo en stock »), `AVAILABLE_IN_STOCK` (« Conforme en stock »), `TRANSFERRED` (« Transféré vers un autre contrat ») ;
+- fin de vie : `DISMANTLED` (« Démonté »), `DESTROYED` (« Détruit renuméroté »), `STOLEN` (« Volé », 647 vélos !), `SCRAPPED` (« Rebut »), `DELETED` (« ID créé en doublon ou pour tests »).
+
+**`statusLabel` est un texte du serveur, en français quel que soit `Accept-Language`** (inventaire du 01/12/2026, 17 761 vélos, relu avec `Accept-Language: en` : libellés identiques). Il ne suit pas toujours `status` : `AVAILABLE` porte deux libellés, et un vélo tout juste rendu ou réservé en porte un autre que celui de son statut (§ 5.2). Un client qui traduit se fonde sur `status` et `isReserved`. Ce jour-là, les vélos accrochés à une station étaient `AVAILABLE` (3 412), `NOT_RECOGNIZED` (3), `MAINTENANCE` (2) ou `RENTED` (1). L'app Android 3.6.1 ne lit pas `statusLabel` ; son énumération (`Bike.Status`) connaît en plus `WAITING_FOR_BINDING`, `TESTED`, `VALIDATED`, `RENTED_MINUTE_DEPOSE`, `BLOCKED`, `UNREACHABLE`, `POWERED_OFF` et `UNKNOWN`, absents du parc lyonnais.
 
 ---
 
@@ -2632,6 +2650,7 @@ L'app appelle aussi, hors de cette API : l'open data JCDecaux (`api.jcdecaux.com
 | `crc.phone` / `crc.timetable` / `crc.mail.to`                   | `+33130793340` / lun-sam 8h-22h, dim 10h-19h / contact.velov@... | Service client                                               |
 | `bike.manual.url`                                               | `https://developer.jcdecaux.com/files/bikes_user_manual.pdf`     |                                                              |
 | `ub.rentals.file.url`                                           | `https://api-vls.jcdecaux.com/rents/lyon-rents.csv`              | Export locations VLD                                         |
+| `availabilities.based.on.opendata`                              | `true`                                                           | Carte de l'app Android : open data JCDecaux (§ 10.2) toutes les 60 s ; à `false`, GBFS (§ 10.1)|
 | `gbfs.opening.hours`                                            | `Mo-Su,PH 00:00-24:00`                                           |                                                              |
 | `migration.done`                                                | `true`                                                           | Bascule VLS1 vers VLS2 terminée                              |
 | `overflow.enabled`                                              | `false`                                                          | Pas de débordement (stands overflow) à Lyon                  |
@@ -2647,7 +2666,7 @@ Pour tout ce qui concerne les **stations et disponibilités**, il existe des sou
 
 | Source                              | Point d'entrée                                                                                                                        | Auth             | Pour quoi faire                                                        |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------- | ---------------------------------------------------------------------- |
-| **GBFS JCDecaux** (§ 10.1)          | `https://api.cyclocity.fr/contracts/lyon/gbfs/gbfs.json`                                                                              | aucune           | Temps réel standardisé (GBFS 2.3 et 3.0), TTL 1 s sur `station_status` |
+| **GBFS JCDecaux** (§ 10.1)          | `https://api.cyclocity.fr/contracts/lyon/gbfs/gbfs.json`                                                                              | aucune           | Temps réel standardisé (GBFS 2.3 et 3.0), TTL 5 s sur `station_status` |
 | **JCDecaux Developer** (§ 10.2)     | `https://api.jcdecaux.com/vls/v3/stations?contract=lyon&apiKey={clé}`                                                                 | clé API gratuite | Le même schéma que l'app officielle utilise pour sa carte              |
 | **Métropole de Lyon** (§ 10.3)      | `https://download.data.grandlyon.com/.../jcd_jcdecaux.jcdvelov/...`                                                                   | aucune           | Miroir GBFS, `all.json`, WFS GeoJSON/CSV/SHP                           |
 | **transport.data.gouv.fr** (§ 10.3) | [fiche « VLS Vélo'v Lyon »](https://transport.data.gouv.fr/datasets/stations-velov-de-la-metropole-de-lyon-disponibilites-temps-reel) | aucune           | Référencement national (et d'autres contrats Cyclocity)                |
@@ -2657,7 +2676,7 @@ Pour tout ce qui concerne les **stations et disponibilités**, il existe des sou
 
 - Index 2.3 : `https://api.cyclocity.fr/contracts/lyon/gbfs/gbfs.json` -> `.../gbfs/v2/{station_information,station_status,system_information,vehicle_types,gbfs_versions}.json`.
 - `.../gbfs/gbfs_versions.json` liste **2.3** (`/gbfs/v2/`) et **3.0** (`/gbfs/v3/gbfs.json`).
-- TTL : `station_status` **0/1 s** (temps réel), `station_information` 300 s, autres 3600 s.
+- TTL : `station_status` **5 s** (`ttl: 5`, `Cache-Control: max-age=5`, relevé du 30/11/2026 ; 0/1 s auparavant), `station_information` 300 s, autres 3600 s. Le fichier est pourtant produit à chaque lecture : 51 `last_updated` distincts sur 51 lectures espacées de 8 s (01/12/2026). Il est désormais compressé à la demande (`Accept-Encoding: gzip`) : 7,7 Ko au lieu de 156 Ko, 479 stations. `num_vehicles_available` ne compte pas un vélo réservé (§ 5.2).
 - v2 : `num_bikes_available`, `vehicle_types_available[{vehicle_type_id: mechanical|electrical, count}]`, `num_bikes_disabled`, `num_docks_available`, `num_docks_disabled`, `is_installed/is_renting/is_returning`, `last_reported` (epoch).
 - v3 : `num_vehicles_available`, `num_vehicles_disabled`, `last_reported` ISO, `name: [{text, language}]`, 465 stations. `num_vehicles_disabled` compte les vélos accrochés mais que l'opérateur a rendus indisponibles (335 sur le réseau le 23/09/2026) : c'est le seul signal de panne public, par station et sans numéro de vélo. Aucun flux `vehicle_status` : le détail par vélo, notes et dates d'entretien comprises, n'est que dans `GET /bikes` (§ 5.2).
 - `system_information` : `system_id lyon`, `purchase_url .../fr/offers/groups`, `phone +33130793340`, `feed_contact_email developer@...` (adresse publique JCDecaux, dans le flux GBFS), `terms_url .../fr/documents/cgau/vls`.
@@ -2742,7 +2761,7 @@ Oui : les 21 contrats de la plateforme partagent la même API et le même bundle
 
 **Je veux juste afficher les stations sur une carte : quelle source choisir ?**
 
-L'**open data** (§ 10) : GBFS 3.0 servi par `api.cyclocity.fr/contracts/lyon/gbfs/...` (aucune authentification, `station_status` rafraîchi à la seconde) ou l'API JCDecaux v3 avec votre propre clé gratuite. C'est officiel, libre et sans risque de rupture. Le `GET /stations/{n}` de l'API Cyclocity n'apporte en plus que le détail par borne (`GET /bikes?stationNumber=`) et les stations de test.
+L'**open data** (§ 10) : GBFS 3.0 servi par `api.cyclocity.fr/contracts/lyon/gbfs/...` (aucune authentification, `station_status` produit à chaque lecture, `ttl` de 5 s) ou l'API JCDecaux v3 avec votre propre clé gratuite. C'est officiel, libre et sans risque de rupture. Le `GET /stations/{n}` de l'API Cyclocity n'apporte en plus que le détail par borne (`GET /bikes?stationNumber=`) et les stations de test.
 
 **Est-ce légal ? Est-ce que je risque quelque chose ?**
 

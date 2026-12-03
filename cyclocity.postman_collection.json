@@ -700,7 +700,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["contracts", "{{contract}}", "gbfs", "v3", "station_status.json"]
             },
-            "description": ""
+            "description": "Produit à chaque lecture, `ttl` de 5 s, 7,7 Ko en gzip : le compteur le plus à jour (README § 5.2). Soumis à la limite de débit commune, `429` (§ 4.6)."
           },
           "id": "cyclocity-02-08"
         },
