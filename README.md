@@ -1843,7 +1843,7 @@ L'app n'appelle rien pour débiter les points : c'est le serveur qui les retire.
 - un vélo `RESERVED` sans réservation du compte affiche « Réservé par un utilisateur ». L'app refuse de le libérer sans appeler l'API ;
 - une fois `endTime` passé, l'app tient la réservation pour expirée, même si le vélo porte encore le statut `RESERVED`.
 
-**Ce croisement ne voit plus les réservations en station.** Un vélo réservé y reste `AVAILABLE` et porte `isReserved: true`, champ de `bikes.v4` que l'app, en `v3`, ne reçoit pas (§ 5.2, mesuré le 07/10/2026). Elle propose donc de réserver ou de libérer un vélo déjà réservé par un autre usager, et le serveur refuse. Un client doit tenir pour réservé un vélo `RESERVED` **ou** `isReserved: true`, puis l'écarter s'il ne figure pas dans `GET /bookings`.
+**Ce croisement ne voit plus les réservations en station.** Un vélo réservé y reste `AVAILABLE` et porte `isReserved: true`, champ de `bikes.v4` que l'app, en `v3`, ne reçoit pas (§ 5.2, mesuré le 07/10/2026). Elle propose donc de réserver ou de libérer un vélo déjà réservé par un autre usager, et le serveur refuse. Un client doit tenir pour réservé un vélo `RESERVED`, **ou** `AVAILABLE` avec `isReserved: true`, puis l'écarter s'il ne figure pas dans `GET /bookings`. Le champ ne vaut que sur un vélo `AVAILABLE` : il reste levé sur des vélos partis ou en maintenance (parc du 01/12/2026 : 153 vélos `RENTED` et 2 `MAINTENANCE` portaient `isReserved: true`).
 
 « Réserver ce vélo » n'est proposé que si trois conditions sont réunies : le contrat déclare la feature `bike.booking.duration` (sa seule présence suffit, la valeur n'est pas lue), le vélo est à une borne, et il n'est pas déjà réservé.
 
