@@ -2771,7 +2771,7 @@ components:
         updatedAt: { type: string }
         isReserved:
           type: boolean
-          description: Le vélo est réservé. En station, une réservation laisse `status` à `AVAILABLE` et lève ce champ ; `RESERVED` ne s'y voit pas (mesuré le 07/10/2026, README § 5.2). Un client tient pour réservé un vélo `RESERVED`, ou `AVAILABLE` avec `isReserved` : le champ reste levé sur des vélos partis ou en maintenance (parc du 01/12/2026, 153 vélos `RENTED`). Peut rester `true` quelque temps sur un vélo `RENTED`. `bikes.v4` seulement, lu par aucun client officiel
+          description: 'Le vélo est réservé. En station, une réservation laisse `status` à `AVAILABLE` et lève ce champ ; `RESERVED` ne s''y voit pas (mesuré le 07/10/2026, README § 5.2). Un client tient pour réservé un vélo `RESERVED`, ou `AVAILABLE` avec `isReserved` : le champ reste levé sur des vélos partis ou en maintenance (parc du 01/12/2026, 153 vélos `RENTED`). Peut rester `true` quelque temps sur un vélo `RENTED`. `bikes.v4` seulement, lu par aucun client officiel'
         energySource:
           type: integer
           description: '`0` mécanique, `1` ou `2` électrique ; absent sur les vélos à batterie `REMOVABLE` (e-Vélo''v à batterie amovible). `bikes.v4` seulement, lu par aucun client'
