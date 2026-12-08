@@ -1703,6 +1703,9 @@ paths:
             `kiwi.exception.customer.insuffisant.right` (abonnement hors validité),
             `kiwi.exception.customer.paymentmode.not.valid` (moyen de paiement à mettre à jour),
             `kiwi.exception.no.release.bike` (problème technique), `trips.exception.invalid.customer.credit`.
+            `400 trips.exception.release.already.requested` (observé les 20 et 21/11/2026, traduit par l'app
+            à partir de la 3.7.1) : une libération du compte a été demandée il y a moins de 60 s environ,
+            qu'elle ait abouti (`OK`) ou non (`NOK`) ; un refus ne prolonge pas ce délai.
             Observé hors de cette liste : `404 trips.exception.bookings.already.reserved` (« Bike reserved
             by another user »), vélo `AVAILABLE` à `isReserved: true` réservé par un autre usager (06/10/2026),
             et le même code sur un vélo réservé par le compte lui-même, réservation en cours et même abonnement
