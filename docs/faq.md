@@ -44,4 +44,8 @@ Chaque endpoint porte un statut (légende [§ 5](routes.md)) ; les lignes ✅ li
 
 **Y a-t-il une spec OpenAPI ou une collection Postman ?**
 
-Oui, les deux, dans ce dossier : [`cyclocity.openapi.yaml`](../cyclocity.openapi.yaml) (OpenAPI 3.1, environ 190 opérations, schémas des objets, extension `x-status` reprenant la légende du [§ 5](routes.md) ; validée avec `redocly lint`) et [`cyclocity.postman_collection.json`](../cyclocity.postman_collection.json) (Postman v2.1, une centaine de requêtes en 9 dossiers, importable dans Postman, Insomnia, Bruno ou Hoppscotch ; le premier appel remplit `{{takn}}` automatiquement). Elles couvrent les endpoints ✅ / ✅ live et les principaux 🌐 ; les 📚 / 🧩 non revérifiés n'y sont pas. Le Markdown reste la source de vérité : en cas d'écart, c'est lui qui a raison ; signalez-le ([§ 13](sources.md)).
+Oui, les deux, dans ce dossier : [`cyclocity.openapi.yaml`](../cyclocity.openapi.yaml) (OpenAPI 3.1, environ 190 opérations, schémas des objets, extension `x-status` reprenant la légende du [§ 5](routes.md) ; validée avec `redocly lint`) et [`cyclocity.postman_collection.json`](../cyclocity.postman_collection.json) (Postman v2.1, une centaine de requêtes en 9 dossiers, importable dans Postman, Insomnia, Bruno ou Hoppscotch ; le premier appel remplit `{{takn}}` automatiquement). L'OpenAPI contient toutes les routes connues, chacune avec son niveau de preuve ; c'est la source unique, et le tableau du § 5 en est généré. La collection se limite aux routes utiles à la main.
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../README.md#licence).

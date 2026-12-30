@@ -7,7 +7,7 @@
 import { writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { headings, operations, pages, read, ROOT } from './commun.mjs';
+import { footer, headings, operations, pages, read, ROOT } from './commun.mjs';
 
 const PAGE = 'docs/routes.md';
 const MARK = '<!-- Généré par outils/generer-routes.mjs : ne rien modifier sous cette ligne. -->';
@@ -145,7 +145,7 @@ export function page() {
   const current = read(PAGE);
   const at = current.indexOf(MARK);
   if (at < 0) throw new Error(`${PAGE} : repère absent`);
-  return `${current.slice(0, at)}${MARK}\n\n${render()}`;
+  return `${current.slice(0, at)}${MARK}\n\n${render()}\n${footer(PAGE)}`;
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

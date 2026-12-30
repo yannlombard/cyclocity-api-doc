@@ -29,3 +29,7 @@
 | `jcdecauxbike` | JCDecaux Bike              | jcdecauxbike.cyclocity.fr | absent de la doc GBFS officielle                                                                                      |
 
 Chaque contrat expose ses propres `features` (Lyon : 175-185 selon la date), offres, badges et clients Keycloak. Les listes plus anciennes (Wikipedia : Paris Vélib' 2007-2017, Marseille, Rouen, Créteil, Vienne, Göteborg, Brisbane...) ne reflètent plus la plateforme actuelle. La feature `user.multiple.contracts: true` indique qu'un même email peut avoir un compte sur plusieurs villes.
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../README.md#licence).

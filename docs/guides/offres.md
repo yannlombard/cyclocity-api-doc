@@ -135,3 +135,7 @@ Types d'offre (`type`) : `ST` (courte durée : ticket, pass), `LT` (longue duré
 Structure : `{ id, name, description, type: OWNER|EXTERNAL|TICKET|NO_BADGE, paymentMethods[], validityStart, amountReedit, isControlledPlugIn, badgeOrder, canBeOrdered, proofIds[] }`. `GET /badges/{id}/logo` -> `{ id, filename, mimeType, translations: { id, content: "<base64>" } }`.
 
 **Minutes gratuites des supports partenaires** : la `description` des badges 40, 41 et 94077 dit « Je bénéficie de 45 premières minutes offertes à chaque trajet au lieu de 30 si je suis abonné(e) à l'année », celle du badge 43 « Je bénéficie de 45 min gratuites au lieu de 30 min » (relu le 2026-10-05). Aucun champ chiffré ne le porte : le bonus se déduit du `badgeId` de l'abonnement ([§ 5.5](abonnements.md)), pour un abonnement `LT`. Les fiches ne disent pas s'il s'étend au vélo électrique.
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../../README.md#licence).

@@ -45,6 +45,10 @@ export const pages = () =>
     .map(String)
     .filter((f) => f.endsWith('.md') && !/^(node_modules|releves|\.git)\//.test(f));
 
+/** Au bas de chaque page de docs/, pour que l'attribution suive une page lue ou copiée seule. */
+export const footer = (page) =>
+  `---\n\n© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](${'../'.repeat(page.split('/').length - 1)}README.md#licence).\n`;
+
 /** Le texte d'une page sans ses blocs de code, où un `#` n'est pas un titre. */
 export const prose = (text) => text.replace(/^ *```[\s\S]*?^ *```/gm, '');
 

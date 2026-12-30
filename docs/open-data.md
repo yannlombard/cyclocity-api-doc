@@ -54,3 +54,7 @@ curl -s https://api.cyclocity.fr/contracts/lyon/gbfs/v3/station_status.json | jq
 - [ceferra/jcdecaux_gbfs](https://github.com/ceferra/jcdecaux_gbfs) : archives quotidiennes.
 
 Ces sources ne donnent **pas** accès aux données de compte (abonnements, trajets, paiements) : pour cela, seule l'API Cyclocity documentée ici est utilisable.
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../README.md#licence).

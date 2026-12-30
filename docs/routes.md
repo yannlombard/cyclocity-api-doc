@@ -493,3 +493,7 @@ Le serveur décrit ces routes en réponse à `OPTIONS`, sans dire leur corps, le
 | `DELETE` | `/accounts/{accountId}/pay/payment-infos` | C+I | `delete` | - | Moyen de paiement enregistré. Effet réel possible : ne l'appelez pas pour voir. |
 | `POST` | `/accounts/{accountId}/payment/invalidate` | C+I | `invalidate` | `vnd.payment.v3+json` | Invalide sans doute le moyen de paiement. Effet réel possible : ne l'appelez pas pour voir. |
 | `GET` | `/accounts/{accountId}/sales/{saleId}` | C+I | `findOne` | `vnd.sale.v1+json` | Une vente ; la liste est au [§ 5.7](guides/paiement.md). |
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../README.md#licence).

@@ -34,6 +34,10 @@ info:
 
     Utilisez uniquement **votre propre compte** et respectez les CGU du service. Pour les seules
     stations/disponibilités, préférez l'open data officiel (GBFS servi sans authentification).
+
+    **Réutilisation** : © 2026 Yann Lombard, CC BY 4.0. Libre, y compris convertie dans un autre format, en citant
+    l'auteur, la licence et https://github.com/yannlombard/cyclocity-api-doc. La licence couvre ce fichier, pas
+    l'API ni les faits techniques.
   license:
     name: CC BY 4.0
     url: https://creativecommons.org/licenses/by/4.0/deed.fr

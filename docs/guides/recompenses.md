@@ -94,3 +94,7 @@ Plafond de crédit : 500 (`rewards.credit.maximum.amount`).
 - **Non vérifié** : si un ticket court (`ST`) en cours suffit au serveur, ou s'il exige un abonnement long (`LT`). Le message dit « abonnement » ; le parrainage, lui, exige explicitement « un abonnement longue durée valide » (`sponsorship_error_no_valid_subscription`).
 
 À ne pas confondre avec le **parrainage** de l'app (`account/sponsorship`, affiché si `Sponsorship.enable`) : il demande l'adresse du filleul et lance le process `CREATE_SPONSORSHIP_PROMOCODE`, sans points ; refus `lt.subscription.not.found` et `lt.subscription.found`.
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../../README.md#licence).

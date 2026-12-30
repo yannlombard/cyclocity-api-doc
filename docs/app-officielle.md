@@ -305,3 +305,7 @@ Les 89 routes `api.cyclocity.fr` que déclarent les interfaces Retrofit de l'APK
 | `GET`    | `/stations/{number}`                                                              | `Accept: vnd.station.v4+json`            | —                                                             | —                                                                                                                                     | `ug/p.b`  |
 
 L'app appelle aussi, hors de cette API : l'open data JCDecaux (`api.jcdecaux.com/vls/v3/stations?contract=&apiKey=`, `/vls/v3/stations/{id}`, `parking/v1/contracts/{contract}/parks`, avec le même client et donc `Taknv1`), le service d'itinéraires `compute-itineraries` (`i9/a`), Cargoroo (`auth/token/`, `operator/available-assets`) et la messagerie Salesforce du support.
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../README.md#licence).

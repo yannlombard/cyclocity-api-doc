@@ -162,3 +162,7 @@ Vélos électriques : `type: "ELECTRICAL"`, `hasBattery: true`, `battery: { perc
 Le GBFS ([§ 10.1](../open-data.md#101-gbfs-jcdecaux-servi-par-lapi-cyclocity-elle-même)) ne transmet ni l'un ni l'autre : `station_information` s'arrête à `address, capacity, lat, lon, name, station_id`, et aucune station n'y porte `is_virtual_station`. Il faut donc l'API JCDecaux v3, `stations/{n}` ou l'`all.json` de la Métropole ([§ 10.3](../open-data.md#103-métropole-de-lyon-et-transportdatagouvfr)), qui en garde les deux champs.
 
 **À Lyon, aucune station n'est ni bonus ni virtuelle.** Le 24/09/2026, les 458 stations de l'`all.json` portaient toutes `bonus: false` et `overflow: false`, `?bonus=true` renvoie `[]` et la feature `overflow.enabled` vaut `false`. Les deux règles de fidélité restent pourtant configurées. L'écran station décrit la pastille par `station_bonus`, « This station can grant you reward points », une chaîne jamais traduite en français.
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../../README.md#licence).

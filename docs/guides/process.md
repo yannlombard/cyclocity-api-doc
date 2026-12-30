@@ -343,3 +343,7 @@ Avant l'appel, une seule confirmation oui / non : « Voulez-vous vraiment vous d
 | `GET /realms/vls-default/account`                                                                                   | `401`                                          | idem                                    |
 
 Seule la lecture du compte tranche : l'API lit le jeton sans consulter la session Keycloak, que la suppression efface comme une déconnexion. Un access token expiré donne le même `403` ([§ 4.2](../conventions.md#42-erreurs-et-dépannage)) : ne relire qu'avec un jeton encore valable.
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../../README.md#licence).

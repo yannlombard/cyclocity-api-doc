@@ -90,3 +90,7 @@ Un compte de plus de 25 ans ne voit donc, sur l'offre 161, que l'attestation RSA
 `441` est l'assistance électrique (`isElectricBike: true`), et non « autre » : tout code hors de la table d'icônes, `399` compris, prend `ic_defect_other`.
 
 **La liste dépend du vélo noté.** Avant de l'afficher, l'app Android relit le vélo et, s'il n'est pas `ELECTRICAL`, retire tous les types `isElectricBike: true` (📱, `hm/b`, méthode `r`). Un vélo électrique voit donc la liste complète, un mécanique seulement les motifs communs. C'est l'`id` du type retenu, et non son `code`, que demande le signalement de défaut ([§ 6.4](process.md#64-signaler-un-défaut-de-vélo--create_bike_defect-)) ; le `code`, lui, partait dans la notation ([§ 5.6](trajets.md)), sous le nom `cdrCode`. C'était le parcours de la 3.3.10 : la 3.6.1 lit `GET /defect-type-groups` (tableau ci-dessus), filtre de même le groupe `isElectrical`, et envoie l'`id` et le `rating` d'un motif.
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../../README.md#licence).

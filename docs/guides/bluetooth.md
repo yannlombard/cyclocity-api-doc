@@ -59,3 +59,7 @@ Si le Bluetooth se coupe en route, l'app affiche « Vous devez réactiver votre 
 - **Forcer le déverrouillage** : même paire d'écritures, sans nouvel essai. L'app le propose quand « Votre vélo est verrouillé mais votre mobile n'a pas reçu l'information de verrouillage ? ». Elle propose aussi de « passer votre carte d'accès sur le guidon de votre vélo » : le boîtier du guidon lit donc la carte Vélo'v.
 
 Lu dans le binaire Android 3.3.10 : `CGVService` pour le protocole, `ji/a` pour les états, `rj/a`, `rj/b`, `rj/d` et `rj/o` pour les parcours, `om/a` pour la distance, `ContractsMapper` pour les features. **Rien de tout cela n'a été exercé** : aucun vélo de Lyon ne l'accepte tant que les deux features sont fausses. L'app iOS n'a pas été lue.
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../../README.md#licence).

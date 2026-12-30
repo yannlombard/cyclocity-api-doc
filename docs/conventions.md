@@ -124,3 +124,7 @@ L'API refuse par `429 Too Many Requests` un client trop pressé (relevé du 01/1
 - Non déterminé : si le compte se fait par adresse ou par client token, et la taille exacte de la fenêtre.
 
 Après le relevé à 41 requêtes, la même machine n'a plus pu ouvrir de connexion TCP vers `api.cyclocity.fr`, `iam.cyclocity.fr` ni le site pendant plus d'une heure. La cause n'est pas établie ; un blocage de l'adresse au niveau réseau est l'hypothèse la plus simple. Un client qui veut tout le réseau relit le GBFS ([§ 10.1](open-data.md#101-gbfs-jcdecaux-servi-par-lapi-cyclocity-elle-même)), une requête de 7,7 Ko, plutôt que chaque station.
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../README.md#licence).

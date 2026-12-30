@@ -47,3 +47,7 @@
 | `station.overflow.restitutionthreshold`                         | `2`                                                              | Bornes libres tolérées, station virtuelle                                                                                                                                                                                        |
 | `trips.stopminute.activated`                                    | `false`                                                          | Pas d'arrêt minute à Lyon ([§ 5.10](guides/bluetooth.md))                                                                                                                                                                        |
 | `vld.enable` / `cargo.enable`                                   | `false`                                                          | Pas de VLD ni cargo                                                                                                                                                                                                              |
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../README.md#licence).

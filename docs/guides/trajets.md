@@ -205,3 +205,7 @@ Route non exercée en capture : les 13 sessions ne contiennent aucun appel à `/
 
 Réponse `200` : `[{ "statsType": "TRIPS_COUNTS_MECA", "periodTotal": 1, "periodicity": "WEEK", "values": { "MONDAY": 0, "TUESDAY": 0, "WEDNESDAY": 1, ... } }, ...]`.
 Aucun trajet sur la période -> `404 { "code": "stats.exception.stats.not.found", "message": "No stats found" }` (l'app remonte les années une à une jusqu'à trouver des données).
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../../README.md#licence).

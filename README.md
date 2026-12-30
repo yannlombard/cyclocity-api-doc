@@ -100,7 +100,9 @@ Les numéros de § sont stables : ils servent de renvois dans toute la documenta
 
 ## Licence
 
-Le texte, les tableaux et les diagrammes de cette documentation sont publiés sous licence [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.fr), texte intégral dans [`LICENSE`](LICENSE) : réutilisation, modification et redistribution libres, y compris commerciales, à condition de citer la source. Les extraits de réponses de l'API, les noms de produits (Vélo'v, Cyclocity, JCDecaux...) et les données open data citées restent soumis à leurs propres conditions et licences ([§ 10](docs/open-data.md)).
+La rédaction, l'organisation et la compilation de cette documentation (textes, guides, tableaux, diagrammes, fichiers OpenAPI et Postman) sont publiées sous licence [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/deed.fr), texte intégral dans [`LICENSE`](LICENSE) : réutilisation, modification et redistribution libres, y compris commerciales, à condition de citer la source.
+
+**Ce que la licence ne couvre pas.** L'API elle-même, les faits techniques, les extraits de réponses, les contenus et les marques (Vélo'v, Cyclocity, JCDecaux...) et les données open data citées ([§ 10](docs/open-data.md)) restent soumis à leurs propres droits et conditions. Les projets dont viennent certaines informations sont cités au [§ 13](docs/sources.md).
 
 **Attribution.** © 2026 Yann Lombard, CC BY 4.0. La formule complète suggérée, si vous réutilisez tout ou partie de ce document :
 
@@ -108,7 +110,9 @@ Le texte, les tableaux et les diagrammes de cette documentation sont publiés so
 
 Si vous modifiez le contenu, indiquez-le ; l'attribution ne doit pas suggérer que je soutiens votre usage.
 
-- **Attribution demandée** : reprendre un tableau, une liste, un diagramme, un passage ou l'un des fichiers OpenAPI et Postman, en tout ou en grande partie, même reformulé ou converti dans un autre format (JSON, code...).
-- **Aucune attribution requise** : utiliser un fait technique isolé (l'URL d'un endpoint, le nom d'un champ, un code d'erreur), par exemple pour écrire votre propre client.
+- **Attribution demandée** : reprendre un passage, un tableau, un diagramme ou l'un des fichiers OpenAPI et Postman, en tout ou en grande partie, y compris traduit ou converti dans un autre format.
+- **Aucune attribution requise** : utiliser des faits techniques (l'URL d'un endpoint, le nom d'un champ, un code d'erreur), par exemple pour écrire votre propre client.
+
+Cette documentation est rédigée avec l'aide d'une IA (Claude), à partir des captures, vérifications et sources décrites au [§ 1](docs/methodologie.md).
 
 _Dernière mise à jour : décembre 2026 (captures fév.-mars 2026 avec l'app iOS 3.3.1 et 15 sept. 2026 avec la 3.6.1 ; APK Android 3.7.1 lue le 08/12/2026 ; vérification live d'ensemble du 18/08/2026, relevé des routes du 30/12/2026, puis vérifications ponctuelles datées dans le texte)._

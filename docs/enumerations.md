@@ -38,3 +38,7 @@
 - fin de vie : `DISMANTLED` (« Démonté »), `DESTROYED` (« Détruit renuméroté »), `STOLEN` (« Volé », 647 vélos !), `SCRAPPED` (« Rebut »), `DELETED` (« ID créé en doublon ou pour tests »).
 
 **`statusLabel` est un texte du serveur, en français quel que soit `Accept-Language`** (inventaire du 01/12/2026, 17 761 vélos, relu avec `Accept-Language: en` : libellés identiques). Il ne suit pas toujours `status` : `AVAILABLE` porte deux libellés, et un vélo tout juste rendu ou réservé en porte un autre que celui de son statut ([§ 5.2](guides/stations-velos.md)). Un client qui traduit se fonde sur `status` et `isReserved`. Ce jour-là, les vélos accrochés à une station étaient `AVAILABLE` (3 412), `NOT_RECOGNIZED` (3), `MAINTENANCE` (2) ou `RENTED` (1). L'app Android 3.6.1 ne lit pas `statusLabel` ; son énumération (`Bike.Status`) connaît en plus `WAITING_FOR_BINDING`, `TESTED`, `VALIDATED`, `RENTED_MINUTE_DEPOSE`, `BLOCKED`, `UNREACHABLE`, `POWERED_OFF` et `UNKNOWN`, absents du parc lyonnais.
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../README.md#licence).

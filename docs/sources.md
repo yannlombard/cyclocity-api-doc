@@ -34,3 +34,7 @@ Divergences entre sources (à garder en tête) : contenu du header `Identity` (`
 
 - [JCDecaux Developer](https://developer.jcdecaux.com/) : API open data v1/v3, GBFS, licence ouverte.
 - [data.grandlyon.com](https://data.grandlyon.com/) / [transport.data.gouv.fr](https://transport.data.gouv.fr/) : GBFS Vélo'v.
+
+---
+
+© 2026 Yann Lombard, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr). Réutilisation libre en citant l'auteur, la licence et [la source](https://github.com/yannlombard/cyclocity-api-doc) ; ce que la licence couvre : [Licence](../README.md#licence).

@@ -6,7 +6,7 @@
  */
 import { existsSync } from 'node:fs';
 import { dirname, join, normalize } from 'node:path';
-import { headings, operations, pages, prose, read, ROOT } from './commun.mjs';
+import { footer, headings, operations, pages, prose, read, ROOT } from './commun.mjs';
 import { page } from './generer-routes.mjs';
 
 const problems = [];
@@ -28,6 +28,10 @@ for (const file of pages()) {
       problems.push(`${file} : ${url}, ancre absente`);
   }
 }
+
+for (const file of pages().filter((f) => f.startsWith('docs/')))
+  if (!read(file).endsWith(`\n${footer(file)}`))
+    problems.push(`${file} : mention de licence absente, voir footer() dans outils/commun.mjs`);
 
 if (page() !== read('docs/routes.md'))
   problems.push('docs/routes.md : en retard sur l’OpenAPI, lancer `npm run generer`');
