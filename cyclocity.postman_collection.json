@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b1f4c0e2-7c3a-4d0e-9f11-cyclocity2026",
     "name": "API Cyclocity (Vélo'v Lyon), non officielle",
-    "description": "Collection dérivée de README.md (captures fév.-mars 2026 avec l'app iOS 3.3.1, sept. 2026 avec la 3.6.1 ; vérifications live 18/08/2026 et 30/12/2026). Non officielle, sans garantie ; utilisez uniquement votre propre compte. Préfixe des noms : ✅ observé, ✅ live vérifié par requête directe, 🌐 déclaré dans le front web, 📱 lu dans le binaire de l'app Android officielle 3.3.10 (non exercé en capture). Les requêtes marquées ⚠️ sont des actions réelles et payantes.\n\nMise en route : 1) exécuter « 0. Auth / Client token » (remplit {{takn}}) ; 2) pour la partie compte, coller un access token Keycloak dans {{identity}} (flow OIDC/PKCE headless, § 3.2 de la doc) et votre email dans {{email}}, puis exécuter « Résoudre mon accountId ». Voir aussi cyclocity.openapi.yaml.\n\nSource et mises à jour : https://github.com/yannlombard/cyclocity-api-doc, © 2026 Yann Lombard, sous licence CC BY 4.0.",
+    "description": "Collection dérivée de la documentation (docs/) (captures fév.-mars 2026 avec l'app iOS 3.3.1, sept. 2026 avec la 3.6.1 ; vérifications live 18/08/2026 et 30/12/2026). Non officielle, sans garantie ; utilisez uniquement votre propre compte. Préfixe des noms : ✅ observé, ✅ live vérifié par requête directe, 🌐 déclaré dans le front web, 📱 lu dans le binaire de l'app Android officielle 3.3.10 (non exercé en capture). Les requêtes marquées ⚠️ sont des actions réelles et payantes.\n\nMise en route : 1) exécuter « 0. Auth / Client token » (remplit {{takn}}) ; 2) pour la partie compte, coller un access token Keycloak dans {{identity}} (flow OIDC/PKCE headless, § 3.2 de la doc) et votre email dans {{email}}, puis exécuter « Résoudre mon accountId ». Voir aussi cyclocity.openapi.yaml.\n\nSource et mises à jour : https://github.com/yannlombard/cyclocity-api-doc, © 2026 Yann Lombard, sous licence CC BY 4.0.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -495,7 +495,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["contracts", "{{contract}}", "locales", "fr", "proofs"]
             },
-            "description": "[{ id, name, ageMin?, ageMax?, blocking, modelId?, typeReference? }]. Une offre porte les siens dans offer.proofs ; le site ne demande que ceux dont la tranche d'âge contient l'âge du compte (ageMin ≤ âge < ageMax). Correspondance offres de Lyon / justificatifs : README § 5.1."
+            "description": "[{ id, name, ageMin?, ageMax?, blocking, modelId?, typeReference? }]. Une offre porte les siens dans offer.proofs ; le site ne demande que ceux dont la tranche d'âge contient l'âge du compte (ageMin ≤ âge < ageMax). Correspondance offres de Lyon / justificatifs : doc § 5.1."
           },
           "id": "cyclocity-01-13"
         },
@@ -695,7 +695,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["contracts", "{{contract}}", "stations", "{{stationNumber}}"]
             },
-            "description": "Station bonus : `bonus: true`. Station virtuelle : `overflow: true`, avec `capacity.overflow`, `availabilities.overflow` et la zone `shape.vertices` (`hasShape`). Aucune des deux à Lyon au 24/09/2026 (README § 5.2)."
+            "description": "Station bonus : `bonus: true`. Station virtuelle : `overflow: true`, avec `capacity.overflow`, `availabilities.overflow` et la zone `shape.vertices` (`hasShape`). Aucune des deux à Lyon au 24/09/2026 (doc § 5.2)."
           },
           "id": "cyclocity-02-00"
         },
@@ -870,7 +870,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["contracts", "{{contract}}", "gbfs", "v3", "station_status.json"]
             },
-            "description": "Produit à chaque lecture, `ttl` de 5 s, 7,7 Ko en gzip : le compteur le plus à jour (README § 5.2). Soumis à la limite de débit commune, `429` (§ 4.6)."
+            "description": "Produit à chaque lecture, `ttl` de 5 s, 7,7 Ko en gzip : le compteur le plus à jour (doc § 5.2). Soumis à la limite de débit commune, `429` (§ 4.6)."
           },
           "id": "cyclocity-02-08"
         },
@@ -1465,7 +1465,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["contracts", "{{contract}}", "accounts", "{{accountId}}", "documents"]
             },
-            "description": "Ce que fait le site dès qu'un fichier est choisi à l'étape « Justificatifs », avant l'achat (app Android 3.6.1 : qi/d.c). Dépose un fichier réel sur le compte. Part attachment : un PDF ou une image ; lifeTime n'est envoyé que par le site. Réponse { documentId }, à passer dans proofs du process de souscription (README § 6.2). Non exercé : relu dans le bundle du site et l'APK le 28/10/2026.",
+            "description": "Ce que fait le site dès qu'un fichier est choisi à l'étape « Justificatifs », avant l'achat (app Android 3.6.1 : qi/d.c). Dépose un fichier réel sur le compte. Part attachment : un PDF ou une image ; lifeTime n'est envoyé que par le site. Réponse { documentId }, à passer dans proofs du process de souscription (doc § 6.2). Non exercé : relu dans le bundle du site et l'APK le 28/10/2026.",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -1821,7 +1821,7 @@
                 }
               ]
             },
-            "description": "404 = carte inconnue, 500 sans les bons paramètres. Étape « numéro de carte » du site, jamais affichée à Lyon : aucun badge canBeOrdered ni aucune offre PARKING au 28/10/2026 (README § 6.2)."
+            "description": "404 = carte inconnue, 500 sans les bons paramètres. Étape « numéro de carte » du site, jamais affichée à Lyon : aucun badge canBeOrdered ni aucune offre PARKING au 28/10/2026 (doc § 6.2)."
           },
           "id": "cyclocity-04-08"
         },
@@ -1848,7 +1848,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["contracts", "{{contract}}", "cards"]
             },
-            "description": "Modèle CardAction lu dans l'APK (code mort côté app) : clé d'action = cardAction (ACTIVATE|ASSOCIATION|DEACTIVATE), + cardType (OWNER|EXTERNAL|TICKET), offerId, cardId, cardNumber, prefix, comment, printedRfidTicket (bool), reversedCardNumber (bool) -> reponse {cardState, cardErrorMessage}. Allow: DELETE, POST, OPTIONS ; seul vnd.card.v3+json evite le 415. Couple mobile -> 403 role.not.allowed ; couple WEB -> 404 (cards:read franchit le controle d'acces de POST). Refait le 30/10 avec le corps correct (cardAction+cardType:EXTERNAL+offerId:160+vrai n°) -> toujours 404 cards.exception.notfound.card : le mur est la resolution de la carte, pas la forme du corps. Le site ne l'expose nulle part a Lyon (README § 5.4 / § 6.2)."
+            "description": "Modèle CardAction lu dans l'APK (code mort côté app) : clé d'action = cardAction (ACTIVATE|ASSOCIATION|DEACTIVATE), + cardType (OWNER|EXTERNAL|TICKET), offerId, cardId, cardNumber, prefix, comment, printedRfidTicket (bool), reversedCardNumber (bool) -> reponse {cardState, cardErrorMessage}. Allow: DELETE, POST, OPTIONS ; seul vnd.card.v3+json evite le 415. Couple mobile -> 403 role.not.allowed ; couple WEB -> 404 (cards:read franchit le controle d'acces de POST). Refait le 30/10 avec le corps correct (cardAction+cardType:EXTERNAL+offerId:160+vrai n°) -> toujours 404 cards.exception.notfound.card : le mur est la resolution de la carte, pas la forme du corps. Le site ne l'expose nulle part a Lyon (doc § 5.4 / § 6.2)."
           },
           "id": "cyclocity-04-09"
         },
@@ -2319,7 +2319,7 @@
                 "trips"
               ]
             },
-            "description": "ACTION RÉELLE ET POTENTIELLEMENT PAYANTE : libère physiquement un vélo sur votre abonnement. Valeurs à prendre dans « Vélos d'une station » : les variables sont insérées sans guillemets, elles doivent contenir des entiers. La requête ne porte aucune position : un client doit lui-même vérifier que l'utilisateur est à moins de 200 m de la station (`bike.release.distance`), que le compte n'est pas verrouillé et que le paiement est valide. `200` ne veut pas dire libéré : seul `transactionState: OK` libère ; `ABORT`, `NOK`, `TIME_OUT`, `NOT_CONNECTED` sont des échecs. En-têtes et ordre des champs de l'app Android 3.6.1 : Content-Type en trip.v6, pas d'Accept (la 3.3.10 envoyait trip.v5, accepté aussi). Un vélo réservé par le compte se libère par la même requête, sans référence à la réservation. Refus métier (`code`) et messages de l'app : README § 5.6. Une libération du compte demandée il y a moins de 60 s environ, aboutie (OK) ou non (NOK), bloque la suivante : 400 trips.exception.release.already.requested (observé les 20 et 21/11/2026, traduit par l'app Android à partir de la 3.7.1). Un vélo réservé par un autre usager (AVAILABLE avec isReserved: true en bikes.v4) est refusé : 404 trips.exception.bookings.already.reserved (observé le 06/10/2026). Le même code a refusé le 22/10/2026 un vélo réservé par le compte lui-même, réservation en cours et même abonnement : cause inconnue côté serveur.",
+            "description": "ACTION RÉELLE ET POTENTIELLEMENT PAYANTE : libère physiquement un vélo sur votre abonnement. Valeurs à prendre dans « Vélos d'une station » : les variables sont insérées sans guillemets, elles doivent contenir des entiers. La requête ne porte aucune position : un client doit lui-même vérifier que l'utilisateur est à moins de 200 m de la station (`bike.release.distance`), que le compte n'est pas verrouillé et que le paiement est valide. `200` ne veut pas dire libéré : seul `transactionState: OK` libère ; `ABORT`, `NOK`, `TIME_OUT`, `NOT_CONNECTED` sont des échecs. En-têtes et ordre des champs de l'app Android 3.6.1 : Content-Type en trip.v6, pas d'Accept (la 3.3.10 envoyait trip.v5, accepté aussi). Un vélo réservé par le compte se libère par la même requête, sans référence à la réservation. Refus métier (`code`) et messages de l'app : doc § 5.6. Une libération du compte demandée il y a moins de 60 s environ, aboutie (OK) ou non (NOK), bloque la suivante : 400 trips.exception.release.already.requested (observé les 20 et 21/11/2026, traduit par l'app Android à partir de la 3.7.1). Un vélo réservé par un autre usager (AVAILABLE avec isReserved: true en bikes.v4) est refusé : 404 trips.exception.bookings.already.reserved (observé le 06/10/2026). Le même code a refusé le 22/10/2026 un vélo réservé par le compte lui-même, réservation en cours et même abonnement : cause inconnue côté serveur.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"stationNumber\": {{stationNumber}},\n  \"standNumber\": {{standNumber}},\n  \"bikeNumber\": {{bikeNumber}},\n  \"typeFrom\": \"SMARTPHONE\"\n}",
@@ -2579,7 +2579,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["contracts", "{{contract}}", "accounts", "{{accountId}}", "pay", "checkout"]
             },
-            "description": "Ouvre la page Worldline : la carte s'y saisit, puis la page revient sur `returnUrl`. Confirmer ensuite par un process `REGISTER_PAYMENT_METHOD` avec `checkoutId` (§ 6 du README). Vérifié le 24/10/2026 : le retour porte les mêmes paramètres (`RETURNMAC`, `hostedCheckoutId`) que la page ait été validée ou annulée ; après une annulation, `REGISTER_PAYMENT_METHOD` répond `inError: true` avec `pay.exception.checkout.payment-infos.not.found`. Vérifié le 28/10/2026 : après une carte refusée puis « Annuler », il répond `inError: true` avec `error.code` `throwExceptionAction.general.exception` (état `paymentInfoGot`), sans `message`. Montant affiché : 0,00 €.",
+            "description": "Ouvre la page Worldline : la carte s'y saisit, puis la page revient sur `returnUrl`. Confirmer ensuite par un process `REGISTER_PAYMENT_METHOD` avec `checkoutId` (§ 6 de la doc). Vérifié le 24/10/2026 : le retour porte les mêmes paramètres (`RETURNMAC`, `hostedCheckoutId`) que la page ait été validée ou annulée ; après une annulation, `REGISTER_PAYMENT_METHOD` répond `inError: true` avec `pay.exception.checkout.payment-infos.not.found`. Vérifié le 28/10/2026 : après une carte refusée puis « Annuler », il répond `inError: true` avec `error.code` `throwExceptionAction.general.exception` (état `paymentInfoGot`), sans `message`. Montant affiché : 0,00 €.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"returnUrl\": \"https://velov.grandlyon.com/\",\n  \"paymentMethods\": [\n    \"CB\"\n  ]\n}",
@@ -3108,7 +3108,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["contracts", "{{contract}}", "accounts", "{{accountId}}", "processes"]
             },
-            "description": "ACTION RÉELLE : change le support d'accès de l'abonnement et débite le amountReedit du badge sur la carte enregistrée s'il dépasse zéro (Carte Vélo'v OWNER : 5 €, envoyée à l'adresse du compte). Paramètres de fl/a.h dans l'app Android 3.6.1 ; depuis l'aide de l'app (carte perdue), processOrigin: Selfcare en plus. cgauVersion = valeur de « CGU valides (VLS) ». Une carte partenaire EXTERNAL reste en BADGE_WAITING_ASSOCIATION jusqu'à son passage à une borne (README § 5.4). Non exercé.",
+            "description": "ACTION RÉELLE : change le support d'accès de l'abonnement et débite le amountReedit du badge sur la carte enregistrée s'il dépasse zéro (Carte Vélo'v OWNER : 5 €, envoyée à l'adresse du compte). Paramètres de fl/a.h dans l'app Android 3.6.1 ; depuis l'aide de l'app (carte perdue), processOrigin: Selfcare en plus. cgauVersion = valeur de « CGU valides (VLS) ». Une carte partenaire EXTERNAL reste en BADGE_WAITING_ASSOCIATION jusqu'à son passage à une borne (doc § 5.4). Non exercé.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"CHANGE_BADGE\",\n  \"parameters\": {\n    \"platform\": \"MOBILE\",\n    \"offerId\": \"<[Format : java.lang.Long]>75171\",\n    \"cgauVersion\": \"003.002\",\n    \"badgeId\": \"<[Format : java.lang.Long]>40\",\n    \"badgeType\": \"EXTERNAL\",\n    \"subscriptionId\": \"<[Format : java.util.UUID]>{{subscriptionId}}\",\n    \"supplements\": [],\n    \"proofs\": [],\n    \"optionIds\": [],\n    \"optInPartner\": false,\n    \"optInSystem\": false,\n    \"tacitResubscription\": true,\n    \"browserJavaEnabled\": true,\n    \"browserTimeZone\": -60,\n    \"browserColorDepth\": 32,\n    \"browserScreenWidth\": 402,\n    \"browserScreenHeight\": 874\n  }\n}",

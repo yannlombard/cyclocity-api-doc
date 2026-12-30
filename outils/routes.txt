@@ -1,5 +1,5 @@
 # Les routes que cette documentation décrit, une par ligne : MÉTHODES chemin
-# Lues par outils/releve-routes.mjs. À tenir à jour avec le § 5 du README.
+# Lues par outils/releve-routes.mjs. À tenir à jour avec les guides (§ 5).
 # Absentes exprès : l'ancien service /identities (§ 3.4), les autres fichiers GBFS
 # (§ 10.1) et l'open data api.jcdecaux.com, qui ne se décrivent pas par OPTIONS.
 

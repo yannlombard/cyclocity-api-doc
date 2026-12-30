@@ -4,12 +4,12 @@ info:
   version: 2026.09.1
   summary: Reverse-engineering de api.cyclocity.fr tel qu'utilisé par l'app Vélo'v officiel (iOS 3.3.1, puis 3.6.1) et velov.grandlyon.com.
   description: |
-    Spécification **partielle et non officielle** dérivée de `README.md` (captures réseau
+    Spécification **partielle et non officielle** dérivée de la documentation (`docs/`) (captures réseau
     fév.-mars et sept. 2026, vérifications live du 18/08/2026). Elle couvre les endpoints observés (✅) et les
     principaux endpoints déclarés dans le front web (🌐). Rien n'est supporté par JCDecaux ni par la
     Métropole de Lyon ; les endpoints, clés et formats peuvent changer sans préavis.
 
-    **Limite de débit** : toute route peut répondre `429 Too Many Requests` (README § 4.6).
+    **Limite de débit** : toute route peut répondre `429 Too Many Requests` (doc § 4.6).
 
     **Deux tokens cumulatifs** :
     - `Authorization: Taknv1 {clientToken}`, obtenu par `POST /auth/environments/PRD/client_tokens` (2 h) ;
@@ -25,7 +25,7 @@ info:
     officielle, 3.6.1 depuis le 23/10/2026 et 3.3.10 auparavant, non exercé en capture), `reported`
     (📚 Pikari0 / 🧩 VLSKit, non revérifié), `described` (🧾 décrit par le serveur en réponse à `OPTIONS`,
     relevé du 30/12/2026 : corps, droits et effet inconnus), `warn-live` (⚠️ réponse inattendue en direct). Les en-têtes communs de l'app Android 3.6.1 (`Accept-Language`,
-    `Taknv1` partout, `Identity` seulement sous `/accounts/`) sont au § 4.5 du README.
+    `Taknv1` partout, `Identity` seulement sous `/accounts/`) sont au § 4.5 de la doc.
 
     Utilisez uniquement **votre propre compte** et respectez les CGU du service. Pour les seules
     stations/disponibilités, préférez l'open data officiel (GBFS servi sans authentification).
@@ -372,7 +372,7 @@ paths:
       tags: [Contrat]
       operationId: searchEvents
       summary: 'Rechercher des événements'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -424,7 +424,7 @@ paths:
       tags: [Contrat]
       operationId: getNews
       summary: 'Une actualité'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       x-status: described
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -440,7 +440,7 @@ paths:
       tags: [Contrat]
       operationId: searchNews
       summary: 'Rechercher des actualités'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -462,7 +462,7 @@ paths:
       tags: [Contrat]
       operationId: getNewsImage
       summary: "Image d'une actualité"
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       x-status: described
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -480,7 +480,7 @@ paths:
       tags: [Contrat]
       operationId: createDocument
       summary: 'Créer un document hors compte'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -501,7 +501,7 @@ paths:
       tags: [Contrat]
       operationId: searchAssets
       summary: 'Rechercher des assets'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -772,7 +772,7 @@ paths:
       description: |
         Les offres portent les leurs dans `offer.proofs`, sous la même forme. Le site ne demande que ceux
         dont la tranche d'âge contient l'âge du compte (`ageMin` ≤ âge < `ageMax`, borne absente = sans
-        limite). Correspondance des offres de Lyon et des justificatifs : README § 5.1 ; envoi des fichiers :
+        limite). Correspondance des offres de Lyon et des justificatifs : doc § 5.1 ; envoi des fichiers :
         `POST /accounts/{accountId}/documents`.
       x-status: live
       responses:
@@ -854,7 +854,7 @@ paths:
       tags: [Contrat]
       operationId: getItem
       summary: 'Un article'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       x-status: described
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -958,7 +958,7 @@ paths:
       tags: [Contrat]
       operationId: searchDefectTypes
       summary: 'Rechercher des types de défauts'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -1281,7 +1281,7 @@ paths:
       tags: [Stations et vélos]
       operationId: rateBike
       summary: 'Noter un vélo sans passer par un trajet'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -1314,7 +1314,7 @@ paths:
       tags: [Stations et vélos]
       operationId: searchBikes
       summary: 'Rechercher des vélos'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -1380,7 +1380,7 @@ paths:
       tags: [Open data (GBFS)]
       operationId: gbfsV3File
       summary: Fichier GBFS 3.0 (`station_status` TTL 5 s, `station_information` 300 s, autres 3600 s)
-      description: Répond sans authentification ; l'app Android 3.6.1 (`ug/j`) l'appelle quand même avec `Taknv1`. `station_status` est produit à chaque lecture et compressé à la demande (7,7 Ko en gzip) ; c'est le compteur le plus à jour (README § 5.2). Soumis à la limite de débit commune (`429`, README § 4.6).
+      description: Répond sans authentification ; l'app Android 3.6.1 (`ug/j`) l'appelle quand même avec `Taknv1`. `station_status` est produit à chaque lecture et compressé à la demande (7,7 Ko en gzip) ; c'est le compteur le plus à jour (doc § 5.2). Soumis à la limite de débit commune (`429`, doc § 4.6).
       security: [{}, { Taknv1: [] }]
       x-status: live
       responses:
@@ -1445,7 +1445,7 @@ paths:
       description: >-
         Répond `403` (page HTML, sans `code`) pour un compte supprimé, quand une session Keycloak
         simplement fermée garde `200` : de quoi savoir après coup si `ACCOUNT_UNSUBSCRIBE` a abouti
-        (README § 6.5, relevé du 30/10/2026). Un access token expiré donne le même `403`.
+        (doc § 6.5, relevé du 30/10/2026). Un access token expiré donne le même `403`.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: observed
       responses:
@@ -1653,7 +1653,7 @@ paths:
       tags: [Compte]
       operationId: unregisterAllDevices
       summary: 'Retirer tous les tokens push du compte'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -1672,7 +1672,7 @@ paths:
       tags: [Compte]
       operationId: listCases
       summary: 'Dossiers du compte, sans doute ceux du service client'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       parameters:
@@ -1694,7 +1694,7 @@ paths:
       tags: [Compte]
       operationId: getIdentityProviderAccount
       summary: 'Informations du compte côté Keycloak'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -1713,7 +1713,7 @@ paths:
       tags: [Compte]
       operationId: changeUserEmail
       summary: "Changer l'adresse de connexion"
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       requestBody:
@@ -1733,7 +1733,7 @@ paths:
       tags: [Compte]
       operationId: updatePassword
       summary: 'Changer le code secret'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       requestBody:
@@ -1753,7 +1753,7 @@ paths:
       tags: [Compte]
       operationId: sendUpdatePasswordMail
       summary: 'Envoyer un e-mail de réinitialisation'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -1768,7 +1768,7 @@ paths:
       tags: [Compte]
       operationId: createTempAccess
       summary: 'Créer un accès temporaire'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       requestBody:
@@ -1828,7 +1828,7 @@ paths:
         Capturé sur l'app iOS avec `Accept: */*`, toujours vide. L'app Android croise la liste avec
         `GET /bikes` par `bikeId` : un vélo `RESERVED` absent de la liste est réservé par un autre
         usager, et l'app refuse de le libérer. En station, un vélo réservé reste pourtant `AVAILABLE`
-        avec `isReserved: true` (`bikes.v4`) : c'est ce champ qu'il faut croiser. README § 5.9.
+        avec `isReserved: true` (`bikes.v4`) : c'est ce champ qu'il faut croiser. doc § 5.9.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: observed
       responses:
@@ -1851,7 +1851,7 @@ paths:
         `application/json; charset=UTF-8` (Jackson), sans `Accept`. Avant l'appel, l'app vérifie le solde
         (`GET .../rewards`) contre le `reward` de l'entrée `BIKE_BOOKING` de
         `GET /rewards/configurations`, puis choisit un abonnement ST ou LT en cours. Pas de route
-        d'annulation. README § 5.9.
+        d'annulation. doc § 5.9.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: decompiled
       requestBody:
@@ -1889,7 +1889,7 @@ paths:
         Appelé par le site dès qu'un fichier est choisi à l'étape « Justificatifs », avant l'achat, et
         par l'app Android 3.6.1 (`qi/d.c`). Le `documentId` rendu part ensuite dans le process de
         souscription : `proofs: [{ type: <typeReference>, documentId: "<[Format:java.util.UUID]>…" }]`
-        (README § 4.4 et § 6.2). Non exercé : relu dans le bundle du site et dans l'APK le 28/10/2026.
+        (doc § 4.4 et § 6.2). Non exercé : relu dans le bundle du site et dans l'APK le 28/10/2026.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: decompiled
       requestBody:
@@ -2022,7 +2022,7 @@ paths:
       tags: [Offres et badges]
       operationId: getOfferPrice
       summary: 'Prix calculé (`GET` -> 405)'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -2044,7 +2044,7 @@ paths:
       tags: [Offres et badges]
       operationId: sendOfferApplication
       summary: 'Envoyer sans doute un dossier de souscription'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -2244,7 +2244,7 @@ paths:
         Appelé par l'étape « numéro de carte » du site, qui n'apparaît que pour un badge `EXTERNAL`
         commandable (`canBeOrdered`) ou une offre `PARKING` ; aucune offre de Lyon ne remplit ces
         conditions au 28/10/2026. Si la carte existe, le process reçoit `semitanBadgeId`,
-        `semitanFirstname`, `semitanLastname` et `semitanBirthdate` (README § 6.2).
+        `semitanFirstname`, `semitanLastname` et `semitanBirthdate` (doc § 6.2).
       x-status: declared
       parameters:
         - {
@@ -2274,7 +2274,7 @@ paths:
       tags: [Offres et badges]
       operationId: bindCard
       summary: 'Associer sans doute une carte'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -2457,7 +2457,7 @@ paths:
       tags: [Abonnements]
       operationId: createPeriod
       summary: 'Créer une période'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       requestBody:
@@ -2486,7 +2486,7 @@ paths:
       tags: [Abonnements]
       operationId: associatePromocode
       summary: 'Associer un code promotionnel'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       requestBody:
@@ -2511,7 +2511,7 @@ paths:
       tags: [Abonnements]
       operationId: listSubscriptionRenewalOffers
       summary: 'Offres de renouvellement (Pikari0, 2018)'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       parameters:
@@ -2535,7 +2535,7 @@ paths:
       tags: [Abonnements]
       operationId: getPeriod
       summary: 'Une période'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -2624,7 +2624,7 @@ paths:
         que le `Content-Type: application/vnd.trip.v6+json`, sans `Accept`, champs dans l'ordre stationNumber,
         standNumber, bikeNumber, typeFrom ; la 3.3.10 envoyait le même corps en `v5`, accepté aussi. Un vélo réservé
         par le compte se libère par la même requête, sans référence à la réservation. Contrôles, messages par
-        `transactionState` et codes de refus : README § 5.6.
+        `transactionState` et codes de refus : doc § 5.6.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: observed
       requestBody:
@@ -2755,7 +2755,7 @@ paths:
         (30 ou 60) du motif choisi dans `GET /contracts/{contract}/defect-type-groups`.
 
         « Je déconseille » fait deux appels : l'app lance d'abord le process `CREATE_BIKE_DEFECT` (motif,
-        commentaire, demande de retrait du vélo ; voir `startProcess` et le § 6.4 du README), puis, seulement
+        commentaire, demande de retrait du vélo ; voir `startProcess` et le § 6.4 de la doc), puis, seulement
         s'il réussit, cette notation avec `recommended: false` et ce `rating`. La notation reste possible
         3 heures après la fin du trajet.
 
@@ -2786,7 +2786,7 @@ paths:
       tags: [Trajets et statistiques]
       operationId: getSubscriptionOngoingTrip
       summary: "Trajet en cours d'un abonnement"
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -2808,7 +2808,7 @@ paths:
       tags: [Trajets et statistiques]
       operationId: resumeTrip
       summary: 'Reprendre un trajet'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -2830,7 +2830,7 @@ paths:
       tags: [Trajets et statistiques]
       operationId: reverseTrip
       summary: 'Annuler sans doute un trajet facturé'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -3059,7 +3059,7 @@ paths:
       tags: [Paiement]
       operationId: getSale
       summary: 'Une vente'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -3078,7 +3078,7 @@ paths:
       tags: [Paiement]
       operationId: invalidatePayment
       summary: 'Invalider sans doute le moyen de paiement'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -3097,7 +3097,7 @@ paths:
       tags: [Paiement]
       operationId: pay
       summary: 'Payer'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       requestBody:
@@ -3121,7 +3121,7 @@ paths:
       tags: [Paiement]
       operationId: getPaymentInfos
       summary: 'Moyen de paiement enregistré'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -3138,7 +3138,7 @@ paths:
       tags: [Paiement]
       operationId: createPaymentInfos
       summary: 'Enregistrer un moyen de paiement'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       requestBody:
@@ -3162,7 +3162,7 @@ paths:
       tags: [Paiement]
       operationId: deletePaymentInfos
       summary: 'Supprimer le moyen de paiement'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -3287,7 +3287,7 @@ paths:
         (`startProcess`) **sur le compte même**, avec `promocode`, `offerId` et `badgeId` typés `Long`,
         `badgeType`, `startDate` (maintenant), `platform: MOBILE` et les paramètres « navigateur ». Le
         ticket obtenu est l'offre 579060 « Invitation ami » : 1 trajet, valable 24 h, pour libérer un
-        second vélo. README § 5.8.
+        second vélo. doc § 5.8.
 
         Refus reconnus par l'app : `rewards.exception.insufficient.rewards`,
         `rewards.exception.locked.account`, `rewards.exception.no.valid.subscription`.
@@ -3295,7 +3295,7 @@ paths:
         Les points ne remplacent pas une formule (APK 3.6.1, relue le 25/10/2026) : sans abonnement en
         cours, le serveur refuse en `rewards.exception.no.valid.subscription`. L'app ne vérifie pas
         l'abonnement avant l'appel, seulement l'entrée `PROMOCODE` et le solde. Non vérifié : si un
-        ticket `ST` en cours suffit. README § 5.8.
+        ticket `ST` en cours suffit. doc § 5.8.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: decompiled
       responses:
@@ -3402,7 +3402,7 @@ paths:
         Le paramètre de requête `returns` demande une valeur calculée en retour, rendue dans `results` :
         les parcours selfcare l'utilisent pour obtenir un verdict immédiat (`SELFCARE_TRIP_AMOUNT` et
         `SELFCARE_RETURNED_BIKE` -> `incident_type`, `SELFCARE_RESCIND_SUBSCRIPTION` ->
-        `subscription_condition_status`). Voir § 6.3 du README.
+        `subscription_condition_status`). Voir § 6.3 de la doc.
         `CREATE_BIKE_DEFECT` signale un défaut de vélo (§ 6.4) : sans `returns` ni identifiant de trajet ;
         `bikeDefectTypeId` est l'`id` d'un motif de `GET .../defect-type-groups` (3.6.1 ; d'un type de
         `GET .../defect-types` en 3.3.10), `bikeDefectDeclaredBlocked` demande que le vélo ne soit plus
@@ -3411,7 +3411,7 @@ paths:
         elle écarte des `parameters` les chaînes vides et les `null`, garde `supplements: []` et `proofs: []`,
         ajoute `platform: MOBILE` (sauf à `REGISTER_PAYMENT_METHOD`) et, aux souscriptions,
         `tacitResubscription`, `address`, `city`, `zipcode`, sans `orderCard`. `REGISTER_PAYMENT_METHOD` y porte
-        `amount: 0`, `orphan` (carte changée hors achat) et `checkoutId`. Détail au § 6 du README.
+        `amount: 0`, `orphan` (carte changée hors achat) et `checkoutId`. Détail au § 6 de la doc.
         Un `SHORT_TERM_SUBSCRIPTION_V2` peut aussi souscrire le code de
         `POST .../rewards/consume/promocode` (`promocode`, `offerId`, `badgeId`, `badgeType`, `startDate`),
         sans `cgauVersion` : le ticket « Inviter un ami » (📱, jamais exercé).
@@ -3655,9 +3655,9 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
     TooManyRequests:
-      description: Limite de débit atteinte ; le blocage touche toutes les routes, GBFS compris, le temps de la fenêtre (README § 4.6).
+      description: Limite de débit atteinte ; le blocage touche toutes les routes, GBFS compris, le temps de la fenêtre (doc § 4.6).
     ForbiddenIdentity:
-      description: Page HTML Tomcat, header `Identity` absent/invalide ou expiré, `accountId` invalide, ou compte supprimé (README § 6.5).
+      description: Page HTML Tomcat, header `Identity` absent/invalide ou expiré, `accountId` invalide, ou compte supprimé (doc § 6.5).
 
   schemas:
     CardAction:
@@ -3911,7 +3911,7 @@ components:
             ]
         statusLabel:
           type: string
-          description: Texte du serveur, en français quel que soit `Accept-Language`, qui ne suit pas toujours `status` (README § 8). Un vélo tout juste rendu sort `RENTED` / « Loué » le temps d'une lecture ; un vélo réservé reste `AVAILABLE` avec `isReserved` en `v4`, `RESERVED` en `v3`.
+          description: Texte du serveur, en français quel que soit `Accept-Language`, qui ne suit pas toujours `status` (doc § 8). Un vélo tout juste rendu sort `RENTED` / « Loué » le temps d'une lecture ; un vélo réservé reste `AVAILABLE` avec `isReserved` en `v4`, `RESERVED` en `v3`.
         hasBattery: { type: boolean }
         hasLock:
           type: boolean
@@ -3941,7 +3941,7 @@ components:
           type: object
           description: |
             Note des usagers **depuis le dernier contrôle** (`lastControlDateTime`) : elle
-            repart de zéro à chaque passage en atelier (déduit, README § 5.6). `count: 0` sans
+            repart de zéro à chaque passage en atelier (déduit, doc § 5.6). `count: 0` sans
             les autres champs pour un vélo jamais noté depuis.
           properties:
             {
@@ -3955,12 +3955,12 @@ components:
             }
         checked:
           type: boolean
-          description: Vélo contrôlé sans aucun avis depuis ; affiché « Révisé » par les clients officiels, à la place de la note. Tombe au premier avis (déduit, README § 5.6)
+          description: Vélo contrôlé sans aucun avis depuis ; affiché « Révisé » par les clients officiels, à la place de la note. Tombe au premier avis (déduit, doc § 5.6)
         createdAt: { type: string }
         updatedAt: { type: string }
         isReserved:
           type: boolean
-          description: "Le vélo est réservé. En station, une réservation laisse `status` à `AVAILABLE` et lève ce champ ; `RESERVED` ne s'y voit pas (mesuré le 07/10/2026, README § 5.2). Un client tient pour réservé un vélo `RESERVED`, ou `AVAILABLE` avec `isReserved` : le champ reste levé sur des vélos partis ou en maintenance (parc du 01/12/2026, 153 vélos `RENTED`). Peut rester `true` quelque temps sur un vélo `RENTED`. `bikes.v4` seulement, lu par aucun client officiel"
+          description: "Le vélo est réservé. En station, une réservation laisse `status` à `AVAILABLE` et lève ce champ ; `RESERVED` ne s'y voit pas (mesuré le 07/10/2026, doc § 5.2). Un client tient pour réservé un vélo `RESERVED`, ou `AVAILABLE` avec `isReserved` : le champ reste levé sur des vélos partis ou en maintenance (parc du 01/12/2026, 153 vélos `RENTED`). Peut rester `true` quelque temps sur un vélo `RENTED`. `bikes.v4` seulement, lu par aucun client officiel"
         energySource:
           type: integer
           description: "`0` mécanique, `1` ou `2` électrique ; absent sur les vélos à batterie `REMOVABLE` (e-Vélo'v à batterie amovible). `bikes.v4` seulement, lu par aucun client"
@@ -4276,7 +4276,7 @@ components:
     ReleaseBikeRequest:
       type: object
       description: >-
-        Corps de `POST .../subscriptions/{subscriptionId}/trips` (README § 5.6), dans l'ordre de l'app
+        Corps de `POST .../subscriptions/{subscriptionId}/trips` (doc § 5.6), dans l'ordre de l'app
         Android 3.6.1. Les trois nombres sont nullables : `standNumber` manque pour un vélo de station virtuelle.
       required: [stationNumber, standNumber, bikeNumber, typeFrom]
       properties:
@@ -4286,7 +4286,7 @@ components:
         typeFrom: { type: string, enum: [SMARTPHONE] }
     CreateBooking:
       type: object
-      description: Corps de `POST .../bookings` (README § 5.9).
+      description: Corps de `POST .../bookings` (doc § 5.9).
       required: [stationId, stationNumber, standNumber, subscriptionId, bikeId]
       properties:
         stationId:
@@ -4320,7 +4320,7 @@ components:
           type: string
           description: |
             Fin de la réservation. Format jamais capturé ; probablement la convention des autres dates
-            (ISO 8601 sans fuseau, en UTC — README § 4.3).
+            (ISO 8601 sans fuseau, en UTC — doc § 4.3).
           examples: ['2026-03-02T09:47:14']
 
     Transaction:
@@ -4475,7 +4475,7 @@ components:
           description: >-
             Paramètres obligatoires selon le type (§ 6) ; identifiants sérialisés avec préfixe de type (§ 4.4).
             Une souscription du site peut aussi porter `orderCard`, `proofs: [{ type, documentId }]`,
-            `badgeDisplayRef` et `semitanBadgeId` / `semitanFirstname` / `semitanLastname` / `semitanBirthdate` (README § 6.2).
+            `badgeDisplayRef` et `semitanBadgeId` / `semitanFirstname` / `semitanLastname` / `semitanBirthdate` (doc § 6.2).
           additionalProperties: true
 
     ProcessResult:

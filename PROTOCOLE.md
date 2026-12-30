@@ -1,6 +1,6 @@
 # Protocole de vérification des routes
 
-Deux buts : vérifier que chaque route décrite dans le [README](README.md) existe toujours, et documenter celles qui manquent. Chaque étape apporte une preuve plus forte que la précédente ; on s'arrête dès que la preuve suffit.
+Deux buts : vérifier que chaque route décrite dans la [documentation](README.md) existe toujours, et documenter celles qui manquent. Chaque étape apporte une preuve plus forte que la précédente ; on s'arrête dès que la preuve suffit.
 
 | Étape | Ce qu'on fait                              | Ce qu'on apprend                             | Compte            | Durée               |
 | ----- | ------------------------------------------ | -------------------------------------------- | ----------------- | ------------------- |
@@ -12,10 +12,10 @@ Deux buts : vérifier que chaque route décrite dans le [README](README.md) exis
 
 ## Règles
 
-1. **Aucune écriture envoyée à la main.** `POST`, `PATCH`, `PUT` et `DELETE` s'observent en capture (étape 4). Seule exception : obtenir ou renouveler un client token (§ 3.1).
+1. **Aucune écriture envoyée à la main.** `POST`, `PATCH`, `PUT` et `DELETE` s'observent en capture (étape 4). Seule exception : obtenir ou renouveler un client token ([§ 3.1](docs/authentification.md#31-client-token-taknv1)).
 2. **Seulement ses propres données.** Un `GET` de compte ne vise que `/accounts/{son compte}/…`. Une route qui liste plusieurs comptes ou cherche une personne ne s'appelle pas, même si le serveur l'accepte. Si une réponse contient les données de quelqu'un d'autre : arrêter, ne rien garder, prévenir JCDecaux en privé.
 3. **Les routes d'exploitant restent hors de la doc** : blocage de vélos, contrôle des stations, défauts, exports, recherche de comptes. L'outil écarte celles qu'il reconnaît ; relire les autres avant de les ajouter.
-4. **Une requête par seconde au plus, depuis une connexion personnelle.** Arrêt au premier `429`, au deuxième `403` sans `code` ou à la deuxième connexion perdue, puis une heure d'attente (§ 4.6).
+4. **Une requête par seconde au plus, depuis une connexion personnelle.** Arrêt au premier `429`, au deuxième `403` sans `code` ou à la deuxième connexion perdue, puis une heure d'attente ([§ 4.6](docs/conventions.md#46-limite-de-débit)).
 5. **Rien de personnel dans une note** : ni token, ni adresse, ni identifiant de compte, ni position, ni carte. On garde les noms de champs et leurs types, avec les valeurs d'exemple de la doc (station 2002, vélo 20449).
 
 ## Avant l'étape 1 : recenser les routes connues ailleurs
@@ -33,7 +33,7 @@ Le serveur ne nomme que les routes voisines d'un chemin déjà connu. Les autres
 
 2. **Écarter** les projets qui ne lisent que `/gbfs/` (104 sur 132 le 30/12/2026), puis cloner les autres sans rien exécuter.
 3. **Extraire** les chaînes qui contiennent un nom de ressource (`stations`, `accounts`, `trips`…), remplacer les valeurs par `{…}`, retirer ce que contient déjà `outils/routes.txt`.
-4. **Lire les clients officiels** : la table de routes du site (§ 1) dans plusieurs villes, et les interfaces de l'app Android (§ 7.8). Ils connaissent des routes qu'aucun projet ne cite.
+4. **Lire les clients officiels** : la table de routes du site ([§ 1](docs/methodologie.md)) dans plusieurs villes, et les interfaces de l'app Android ([§ 7.8](docs/app-officielle.md#78-toutes-les-routes-de-lapp-android-361)). Ils connaissent des routes qu'aucun projet ne cite.
 5. **Ajouter chaque chemin inconnu** à `outils/routes.txt`, avec `?` à la place des méthodes et sa source. L'étape 1 dit s'il existe.
 
 Restent hors d'atteinte : les dépôts privés, les apps fermées et les routes qu'aucun client n'appelle.
@@ -47,7 +47,7 @@ node outils/releve-routes.mjs --essai   # 3 routes : stations, station, parks
 node outils/releve-routes.mjs           # relevé complet
 ```
 
-1. Lancer l'essai. `stations` doit être « servie » et `parks` « non servie » (elle répond `404`, § 5.1). Sinon, s'arrêter : la méthode ne marche plus.
+1. Lancer l'essai. `stations` doit être « servie » et `parks` « non servie » (elle répond `404`, [§ 5.1](docs/guides/contrat.md)). Sinon, s'arrêter : la méthode ne marche plus.
 2. Lancer le relevé complet, puis lire `releves/AAAA-MM-JJ.md`.
 3. Après un arrêt, attendre une heure et ajouter `--reprendre` (le même jour).
 4. Refaire un relevé au moins 24 h plus tard avant de déclarer une route disparue.
@@ -84,7 +84,7 @@ Pour un paramètre inconnu, partir d'une valeur neutre : la place Bellecour (`la
 
 ## Étape 3 : lire les routes d'un compte
 
-Le login coûte cher : Keycloak lie un compte à un seul appareil et bloque après quelques refus (§ 3.2).
+Le login coûte cher : Keycloak lie un compte à un seul appareil et bloque après quelques refus ([§ 3.2](docs/authentification.md#32-utilisateur--keycloak-openid-connect--pkce)).
 
 1. Utiliser un compte de test, jamais ouvert dans l'app officielle.
 2. Préparer toutes les lectures avant de se connecter : **un seul login pour la séance**, avec toujours le même `device_id`.
@@ -95,7 +95,7 @@ Si le formulaire de login revient, s'arrêter : c'est un refus, il ne se rejoue 
 
 ## Étape 4 : capturer les écritures
 
-Méthode du § 1.1 : une session Charles par parcours, l'heure de chaque action notée. On ne fait que des actions dont on a vraiment besoin, et on laisse l'app envoyer la requête.
+Méthode du [§ 1.1](docs/methodologie.md#11-méthodologie-de-capture-charles-proxy) : une session Charles par parcours, l'heure de chaque action notée. On ne fait que des actions dont on a vraiment besoin, et on laisse l'app envoyer la requête.
 
 Une écriture qu'aucun client officiel n'envoie ne peut pas être observée. Elle garde le statut 🧾 et la mention « effet inconnu ».
 
@@ -114,12 +114,12 @@ Une écriture qu'aucun client officiel n'envoie ne peut pas être observée. Ell
 
 **Routes absentes de la doc**
 
-| Preuve obtenue                           | Statut                        |
-| ---------------------------------------- | ----------------------------- |
-| Capture de l'app ou du site              | ✅                            |
-| Lecture réussie                          | ✅ live                       |
-| Décrite par le serveur seulement         | 🧾, dans le tableau du § 5.11 |
-| Citée par un autre projet, non retrouvée | Ne pas l'ajouter              |
+| Preuve obtenue                           | Statut                                                                                              |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Capture de l'app ou du site              | ✅                                                                                                  |
+| Lecture réussie                          | ✅ live                                                                                             |
+| Décrite par le serveur seulement         | 🧾, dans le tableau du [§ 5.11](docs/routes.md#511-routes-décrites-par-le-serveur-jamais-exercées-) |
+| Citée par un autre projet, non retrouvée | Ne pas l'ajouter                                                                                    |
 
 Le nom d'une méthode du serveur est un indice. Un rôle qu'on en déduit s'écrit « rôle probable ».
 
@@ -140,13 +140,13 @@ Reste inconnu   …
 
 ### Mise à jour
 
-1. `README.md` : le tableau du § 5, un exemple si la route est ✅, les media-types du § 4.1.
+1. Le guide du sujet dans `docs/guides/` : le tableau, un exemple si la route est ✅. Les media-types vont dans `docs/conventions.md` ([§ 4.1](docs/conventions.md#41-négociation-de-contenu-versionnée)).
 2. `cyclocity.openapi.yaml`, avec `x-status`, puis `npx @redocly/cli lint cyclocity.openapi.yaml`.
 3. `cyclocity.postman_collection.json`, sauf pour une route 🧾.
 4. `outils/routes.txt`.
 5. Relire le diff à la recherche de données personnelles avant de commiter.
 
-Pour une route repérée grâce à un autre projet, citer ce projet (§ 13) et refaire la preuve soi-même. Ne pas recopier son texte ni ses tableaux si sa licence n'est pas compatible avec CC BY 4.0, ce qui est le cas de la GPL.
+Pour une route repérée grâce à un autre projet, citer ce projet ([§ 13](docs/sources.md)) et refaire la preuve soi-même. Ne pas recopier son texte ni ses tableaux si sa licence n'est pas compatible avec CC BY 4.0, ce qui est le cas de la GPL.
 
 ## Quand le refaire
 
