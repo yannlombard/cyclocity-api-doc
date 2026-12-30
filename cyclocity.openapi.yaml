@@ -14,7 +14,7 @@ info:
     **Deux tokens cumulatifs** :
     - `Authorization: Taknv1 {clientToken}`, obtenu par `POST /auth/environments/PRD/client_tokens` (2 h) ;
     - `Identity: {keycloakAccessToken}`, access token OIDC de `https://iam.cyclocity.fr/realms/vls-default`
-      (15 min), requis sur tout ce qui touche à un compte. Le flow Keycloak (PKCE + formulaire `device_id`)
+      (30 min), requis sur tout ce qui touche à un compte. Le flow Keycloak (PKCE + formulaire `device_id`)
       est décrit au § 3.2 de la documentation ; il n'est pas modélisé ici.
 
     **Négociation de contenu** : la plupart des ressources exigent un `Accept` versionné

@@ -1,6 +1,6 @@
 # API Cyclocity (Vélo'v Lyon) : documentation communautaire non officielle
 
-[![Statut : documentation communautaire, non officielle](https://img.shields.io/badge/statut-communautaire%2C%20non%20officielle-orange)](#avertissement) [![Observé sur l'app Vélo'v iOS 3.3.1, fév.-mars 2026](https://img.shields.io/badge/observ%C3%A9%20sur-V%C3%A9lo%27v%20iOS%203.3.1%20%28f%C3%A9v.--mars%202026%29-blue)](#1-méthodologie-et-sources) [![Dernière vérification live : 18/08/2026](https://img.shields.io/badge/v%C3%A9rifi%C3%A9%20live-18%2F08%2F2026-brightgreen)](#5-référence-des-endpoints) [![Licence CC BY 4.0](https://img.shields.io/badge/licence-CC%20BY%204.0-lightgrey)](#licence) [![OpenAPI 3.1 + Postman](https://img.shields.io/badge/OpenAPI%203.1-%2B%20Postman-85EA2D)](cyclocity.openapi.yaml) [![Contributions bienvenues](https://img.shields.io/badge/contributions-bienvenues-blueviolet)](#contribuer)
+[![Statut : documentation communautaire, non officielle](https://img.shields.io/badge/statut-communautaire%2C%20non%20officielle-orange)](#avertissement) [![Sources : app Vélo'v iOS 3.6.1 (captures) et Android 3.7.1 (APK)](https://img.shields.io/badge/sources-iOS%203.6.1%20%28captures%29%20%C2%B7%20Android%203.7.1%20%28APK%29-blue)](#1-méthodologie-et-sources) [![Dernière vérification live d'ensemble : 18/08/2026](https://img.shields.io/badge/v%C3%A9rification%20live%20d%27ensemble-18%2F08%2F2026-brightgreen)](#5-référence-des-endpoints) [![Licence CC BY 4.0](https://img.shields.io/badge/licence-CC%20BY%204.0-lightgrey)](#licence) [![OpenAPI 3.1 + Postman](https://img.shields.io/badge/OpenAPI%203.1-%2B%20Postman-85EA2D)](cyclocity.openapi.yaml) [![Contributions bienvenues](https://img.shields.io/badge/contributions-bienvenues-blueviolet)](#contribuer)
 
 > Documentation reverse-engineered de l'API **Cyclocity** de JCDecaux (`api.cyclocity.fr`) telle qu'utilisée par l'application **Vélo'v officiel** (iOS 3.3.1, puis 3.6.1) et par le site **velov.grandlyon.com**. Elle est destinée aux développeurs qui veulent construire des outils autour du service Vélo'v (et, par extension, des autres services JCDecaux motorisés par la même plateforme : Bicloo, Villo!, Vel'oh!, dublinbikes, VélôToulouse...).
 >
@@ -9,6 +9,8 @@
 <a id="avertissement"></a>
 
 > ⚠️ **Non officielle, sans garantie.** Rien de ce qui suit n'est supporté par JCDecaux ni par la Métropole de Lyon. Les endpoints, clés et formats peuvent changer ou être révoqués sans préavis. Utilisez uniquement **votre propre compte** et respectez les CGU du service. Pour de la simple donnée « stations / disponibilités », préférez l'**open data** (§ 10) qui est officiel et libre.
+
+> 📄 **Vous réutilisez un tableau, un passage ou un fichier ?** C'est libre, même pour un usage commercial, à condition de citer **Yann Lombard**, la licence **[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr)** et le lien [cyclocity-api-doc](https://github.com/yannlombard/cyclocity-api-doc), et de signaler vos modifications. Formule prête à copier : [Licence](#licence).
 
 ## Pourquoi cette documentation ?
 
@@ -311,7 +313,7 @@ sequenceDiagram
     App->>KC: POST {action} avec device_id={identifiant stable de l'appareil}
     KC-->>App: 302 Location: .../openid_connect_login?code={authorization_code} + cookies KEYCLOAK_*
     App->>KC: POST /token avec grant_type=authorization_code, code, code_verifier, client_id
-    KC-->>App: 200 { access_token (15 min), refresh_token (30 j), id_token }
+    KC-->>App: 200 { access_token (30 min), refresh_token (30 j), id_token }
     App->>API: GET /contracts/lyon/accounts/{email}/id avec Authorization: Taknv1, Identity: access_token
     API-->>App: 200 "{accountId}"
 ```
@@ -343,7 +345,7 @@ Détail des requêtes et des réponses HTML :
 4. POST https://iam.cyclocity.fr/realms/vls-default/protocol/openid-connect/token
         grant_type=authorization_code&code={code}&code_verifier={verifier}
         &redirect_uri=https://velov.grandlyon.com/openid_connect_login&client_id=vls-ios-lyon
-   <- 200 { access_token, expires_in: 900, refresh_expires_in: 2591998, refresh_token,
+   <- 200 { access_token, expires_in: 1800, refresh_expires_in: 2591998, refresh_token,
            token_type: "Bearer", id_token, "not-before-policy": 0, session_state, scope: "openid profile email" }
 ```
 
@@ -368,7 +370,7 @@ curl -s -X POST https://iam.cyclocity.fr/realms/vls-default/protocol/openid-conn
   --data-urlencode redirect_uri=https://velov.grandlyon.com/openid_connect_login \
   --data-urlencode "code=$CODE" \
   --data-urlencode "code_verifier=$CODE_VERIFIER"
-# -> { access_token, expires_in: 900, refresh_expires_in, refresh_token, id_token, ... } ; IDENTITY=access_token
+# -> { access_token, expires_in: 1800, refresh_expires_in, refresh_token, id_token, ... } ; IDENTITY=access_token
 
 # Refresh
 curl -s -X POST https://iam.cyclocity.fr/realms/vls-default/protocol/openid-connect/token \
@@ -582,7 +584,7 @@ Un `403` avec page HTML Tomcat signale un `Identity` manquant/invalide ; un `401
 | `401` sans corps                                                                                  | Header `Authorization: Taknv1 ...` absent                                                                  | Obtenir un client token (§ 3.1) et l'envoyer sur **toutes** les requêtes, même publiques                      |
 | `401` `auth.error.token.expiredRefreshToken` sur `POST /auth/access_tokens`                       | Le refresh token **client** a expiré                                                                       | Refaire `POST /auth/environments/PRD/client_tokens` avec le couple `code`/`key`                               |
 | `401` `auth.error.token.badRefreshToken`                                                          | Un refresh token **Keycloak** a été envoyé à `/auth/access_tokens`                                         | Les deux systèmes de tokens sont indépendants : refresh Keycloak sur `iam.cyclocity.fr/.../token` (§ 3.2)     |
-| `403` page HTML Tomcat sur `/accounts/...`                                                        | Header `Identity` absent, access token Keycloak expiré (15 min) ou `accountId` invalide (`null`)           | Rafraîchir l'access token (`grant_type=refresh_token`) et vérifier l'`accountId` (`GET /accounts/{email}/id`) |
+| `403` page HTML Tomcat sur `/accounts/...`                                                        | Header `Identity` absent, access token Keycloak expiré (30 min) ou `accountId` invalide (`null`)           | Rafraîchir l'access token (`grant_type=refresh_token`) et vérifier l'`accountId` (`GET /accounts/{email}/id`) |
 | `400` `accounts.exception.invalid.path.param` sur `/accounts/{email}/id` | La valeur n'a pas de `@` (un identifiant Keycloak qui n'est pas une adresse) ; avec un `@`, même mal formée, la réponse est `404 accounts.exception.notfound.contract.account` (sondé le 18/11/2026) | Lire l'adresse dans `GET /realms/vls-default/account` (champ `email`) |
 | `403` `{"message":"Invalid Takn"}`                                                                | Un JWT Keycloak a été mis dans `Authorization`                                                             | `Authorization` reçoit le client token (`Taknv1 ...`), `Identity` reçoit l'access token Keycloak              |
 | `403` `role.not.allowed`                                                                          | Aucun `Authorization` sur un endpoint qui l'exige                                                          | Ajouter `Authorization: Taknv1 ...`                                                                           |
@@ -2857,6 +2859,9 @@ Le texte, les tableaux et les diagrammes de cette documentation sont publiés so
 
 > « [_API Cyclocity (Vélo'v Lyon) : documentation communautaire non officielle_](https://github.com/yannlombard/cyclocity-api-doc) », Yann Lombard, sous licence [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.fr).
 
-Si vous modifiez le contenu, indiquez-le ; l'attribution ne doit pas suggérer que je soutiens votre usage. Aucune attribution n'est requise pour les faits techniques eux-mêmes (URL d'endpoints, noms de champs) : ils ne sont pas couverts par le droit d'auteur.
+Si vous modifiez le contenu, indiquez-le ; l'attribution ne doit pas suggérer que je soutiens votre usage.
 
-_Dernière mise à jour : septembre 2026 (captures fév.-mars 2026 avec l'app iOS 3.3.1 et 15 sept. 2026 avec la 3.6.1 ; vérifications live du 18/08/2026)._
+- **Attribution demandée** : reprendre un tableau, une liste, un diagramme, un passage ou l'un des fichiers OpenAPI et Postman, en tout ou en grande partie, même reformulé ou converti dans un autre format (JSON, code...).
+- **Aucune attribution requise** : utiliser un fait technique isolé (l'URL d'un endpoint, le nom d'un champ, un code d'erreur), par exemple pour écrire votre propre client.
+
+_Dernière mise à jour : décembre 2026 (captures fév.-mars 2026 avec l'app iOS 3.3.1 et 15 sept. 2026 avec la 3.6.1 ; APK Android 3.7.1 lue le 08/12/2026 ; vérification live d'ensemble du 18/08/2026, puis vérifications ponctuelles datées dans le texte)._

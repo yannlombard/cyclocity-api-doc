@@ -2852,7 +2852,7 @@
     {
       "key": "identity",
       "value": "",
-      "description": "Access token Keycloak (à coller ; 15 min)"
+      "description": "Access token Keycloak (à coller ; 30 min)"
     },
     {
       "key": "email",
