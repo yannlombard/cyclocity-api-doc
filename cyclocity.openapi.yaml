@@ -23,7 +23,8 @@ info:
     Extension `x-status` sur chaque opération : `observed` (✅ capture), `live` (✅ vérifié par requête
     directe), `declared` (🌐 front web), `decompiled` (📱 lu dans les interfaces Retrofit de l'app Android
     officielle, 3.6.1 depuis le 23/10/2026 et 3.3.10 auparavant, non exercé en capture), `reported`
-    (📚 Pikari0 / 🧩 VLSKit, non revérifié). Les en-têtes communs de l'app Android 3.6.1 (`Accept-Language`,
+    (📚 Pikari0 / 🧩 VLSKit, non revérifié), `described` (🧾 décrit par le serveur en réponse à `OPTIONS`,
+    relevé du 30/12/2026 : corps, droits et effet inconnus), `warn-live` (⚠️ réponse inattendue en direct). Les en-têtes communs de l'app Android 3.6.1 (`Accept-Language`,
     `Taknv1` partout, `Identity` seulement sous `/accounts/`) sont au § 4.5 du README.
 
     Utilisez uniquement **votre propre compte** et respectez les CGU du service. Pour les seules
@@ -284,6 +285,37 @@ paths:
                     status: { type: string, enum: [OPEN, CLOSED] }
                     content: { type: array, items: { type: object } }
                     updatedAt: { type: string }
+  /contracts/{contract}/shops/{shopId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: shopId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Contrat]
+      operationId: getShop
+      summary: 'Une boutique'
+      x-status: live
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: OK
+          content:
+            application/vnd.shop.v1+json:
+              schema:
+                {
+                  type: object,
+                  properties:
+                    {
+                      id: { type: string },
+                      contractName: { type: string },
+                      name: { type: string },
+                      address: { type: object },
+                      businessHours: { type: array },
+                      services: { type: array },
+                      status: { type: string },
+                      content: { type: array },
+                      updatedAt: { type: string },
+                    },
+                }
   /contracts/{contract}/events:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
@@ -333,6 +365,160 @@ paths:
                   totalElements: { type: integer }
                   size: { type: integer }
                   number: { type: integer }
+  /contracts/{contract}/events/search:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    post:
+      tags: [Contrat]
+      operationId: searchEvents
+      summary: 'Rechercher des événements'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/json:
+              schema: {}
+  /contracts/{contract}/news:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    get:
+      tags: [Contrat]
+      operationId: listNews
+      summary: 'Actualités actives (page Spring, vide sur Lyon)'
+      x-status: live
+      parameters:
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: size, in: query, schema: { type: integer } }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                {
+                  type: object,
+                  properties:
+                    {
+                      content: { type: array },
+                      totalPages: { type: integer },
+                      totalElements: { type: integer },
+                      size: { type: integer },
+                      number: { type: integer },
+                      numberOfElements: { type: integer },
+                    },
+                }
+  /contracts/{contract}/news/{newsId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: newsId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Contrat]
+      operationId: getNews
+      summary: 'Une actualité'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      x-status: described
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/json:
+              schema: {}
+  /contracts/{contract}/news/search:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    post:
+      tags: [Contrat]
+      operationId: searchNews
+      summary: 'Rechercher des actualités'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/json:
+              schema: {}
+  /contracts/{contract}/newsimages/{imageId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: imageId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Contrat]
+      operationId: getNewsImage
+      summary: "Image d'une actualité"
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      x-status: described
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Forme inconnue
+          content:
+            image/png:
+              schema: {}
+            image/jpeg:
+              schema: {}
+  /contracts/{contract}/documents:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    post:
+      tags: [Contrat]
+      operationId: createDocument
+      summary: 'Créer un document hors compte'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/json:
+              schema: {}
+  /contracts/{contract}/assets/search:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    post:
+      tags: [Contrat]
+      operationId: searchAssets
+      summary: 'Rechercher des assets'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/vnd.document.v2+json:
+            schema: {}
+          application/vnd.document.v3+json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.document.v2+json:
+              schema: {}
+            application/vnd.document.v3+json:
+              schema: {}
   /contracts/{contract}/topics:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
@@ -363,7 +549,7 @@ paths:
       tags: [Contrat]
       operationId: searchFaqs
       summary: FAQ d'un topic (`GET /faqs` -> 405)
-      description: "Réponses en texte brut, `language: \"fr\"` seulement ; 35 questions sur Lyon au 16/09/2026 (`RIDE` 10, `ABO` 20, `PAY` 5, `REWARDS` 0). Rendue par le site (page tutoriels et espace client) ; aucune session Charles ne montre un client appeler cet endpoint, et le menu « Besoin d'aide » de l'app ne l'affiche pas."
+      description: 'Réponses en texte brut, `language: "fr"` seulement ; 35 questions sur Lyon au 16/09/2026 (`RIDE` 10, `ABO` 20, `PAY` 5, `REWARDS` 0). Rendue par le site (page tutoriels et espace client) ; aucune session Charles ne montre un client appeler cet endpoint, et le menu « Besoin d''aide » de l''app ne l''affiche pas.'
       x-status: observed
       requestBody:
         required: true
@@ -458,7 +644,8 @@ paths:
           content:
             application/vnd.cgau.v2+json:
               schema: { $ref: '#/components/schemas/CgauFile' }
-        '406': { description: '`Accept` autre que `application/vnd.cgau.v2+json` (page HTML Tomcat)' }
+        '406':
+          { description: '`Accept` autre que `application/vnd.cgau.v2+json` (page HTML Tomcat)' }
         '415': { description: '`Accept` absent ou `*/*` (page HTML Tomcat)' }
   /contracts/{contract}/cgau/{type}/versions/{version}/file:
     parameters:
@@ -496,10 +683,88 @@ paths:
           content:
             application/vnd.cgau.v2+json:
               schema: { type: array, items: { type: object } }
+  /contracts/{contract}/cgau/{type}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: type, in: path, required: true, schema: { type: string }, example: VLS }
+    get:
+      tags: [Contrat]
+      operationId: getCgauByType
+      summary: 'CGU par type'
+      description: '`404 cgau.exception.notfound.cgau` avec `VLS` le 30/12/2026.'
+      x-status: described
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.cgau.v1+json:
+              schema: {}
+  /contracts/{contract}/locales:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    get:
+      tags: [Contrat]
+      operationId: listLocales
+      summary: 'Langues du contrat'
+      x-status: live
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                {
+                  type: array,
+                  items:
+                    {
+                      type: object,
+                      properties:
+                        {
+                          id: { type: integer },
+                          contractCode: { type: string },
+                          locale: { type: string },
+                          defaultLanguage: { type: boolean },
+                        },
+                    },
+                }
+  /contracts/{contract}/locales/{locale}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: locale, in: path, required: true, schema: { type: string }, example: fr }
+    get:
+      tags: [Contrat]
+      operationId: getLocale
+      summary: 'Une langue du contrat'
+      x-status: live
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                {
+                  type: object,
+                  properties:
+                    {
+                      id: { type: integer },
+                      contractCode: { type: string },
+                      locale: { type: string },
+                      defaultLanguage: { type: boolean },
+                    },
+                }
   /contracts/{contract}/locales/{locale}/proofs:
     parameters:
       - $ref: '#/components/parameters/contract'
-      - { name: locale, in: path, required: true, schema: { type: string, enum: [fr, en] }, example: fr }
+      - {
+          name: locale,
+          in: path,
+          required: true,
+          schema: { type: string, enum: [fr, en] },
+          example: fr,
+        }
     get:
       tags: [Contrat]
       operationId: listProofs
@@ -517,6 +782,87 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { $ref: '#/components/schemas/Proof' } }
+  /contracts/{contract}/locales/{locale}/proofs/{proofId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: locale, in: path, required: true, schema: { type: string }, example: fr }
+      - { name: proofId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Contrat]
+      operationId: getProof
+      summary: 'Un justificatif'
+      x-status: live
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Proof' }
+  /contracts/{contract}/options/{optionId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: optionId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Contrat]
+      operationId: getOption
+      summary: 'Une option (location longue durée)'
+      x-status: live
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                {
+                  type: object,
+                  properties:
+                    {
+                      id: { type: integer },
+                      name: { type: string },
+                      description: { type: string },
+                      optionType: { type: string },
+                      paymentPlace: { type: string },
+                      amount: { type: integer },
+                      paymentFrequency: { type: string },
+                      validityStart: { type: string },
+                    },
+                }
+  /contracts/{contract}/items:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    get:
+      tags: [Contrat]
+      operationId: listItems
+      summary: 'Articles (`[]` sur Lyon)'
+      x-status: live
+      parameters:
+        - { name: isValid, in: query, schema: { type: boolean } }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { type: object } }
+  /contracts/{contract}/items/{itemId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: itemId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Contrat]
+      operationId: getItem
+      summary: 'Un article'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      x-status: described
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/json:
+              schema: {}
   /contracts/{contract}/campaigns:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
@@ -588,6 +934,48 @@ paths:
             application/vnd.defect-type.v1+json:
               schema: { type: array, items: { $ref: '#/components/schemas/DefectType' } }
 
+  /contracts/{contract}/defect-types/{defectTypeId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: defectTypeId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Contrat]
+      operationId: getDefectType
+      summary: 'Un type de défaut'
+      x-status: live
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: '`role.not.allowed` : client token du site web' }
+        '200':
+          description: OK
+          content:
+            application/vnd.defect-type.v1+json:
+              schema: { $ref: '#/components/schemas/DefectType' }
+  /contracts/{contract}/defect-types/search:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    post:
+      tags: [Contrat]
+      operationId: searchDefectTypes
+      summary: 'Rechercher des types de défauts'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/vnd.defect-type.v1+json:
+            schema: {}
+          application/vnd.defect-type.v2+json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.defect-type.v1+json:
+              schema: {}
+            application/vnd.defect-type.v2+json:
+              schema: {}
   /contracts/{contract}/defect-type-groups:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
@@ -679,7 +1067,8 @@ paths:
       tags: [Stations et vélos]
       operationId: getStationInfo
       summary: Infos station (label, code, country, agency, district)
-      x-status: live
+      description: Lue le 18/08/2026 ; `404` de routage le 30/12/2026, sans doute retirée (à confirmer).
+      x-status: warn-live
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '200':
@@ -694,6 +1083,98 @@ paths:
                   country: { type: integer }
                   agency: { type: integer }
                   district: { type: integer }
+  /contracts/{contract}/stations/{number}/bikes:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/stationNumber' }
+    get:
+      tags: [Stations et vélos]
+      operationId: listStationBikes
+      summary: 'Vélos accrochés à une station, forme courte'
+      x-status: live
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { description: '`role.not.allowed` : client token Android' }
+        '200':
+          description: OK
+          content:
+            application/vnd.station.v4+json:
+              schema:
+                {
+                  type: array,
+                  items:
+                    {
+                      type: object,
+                      properties:
+                        {
+                          number: { type: integer },
+                          type: { type: string },
+                          stationNumber: { type: integer },
+                          standNumber: { type: integer },
+                          status: { type: string },
+                          battery:
+                            {
+                              type: object,
+                              properties: { type: { type: string }, percentage: { type: number } },
+                            },
+                        },
+                    },
+                }
+  /contracts/{contract}/stations/departure:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    get:
+      tags: [Stations et vélos]
+      operationId: checkDeparture
+      summary: 'Contrôle de départ à une position, sens de `valid` inconnu'
+      x-status: live
+      parameters:
+        - { name: latitude, in: query, schema: { type: number } }
+        - { name: longitude, in: query, schema: { type: number } }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: OK
+          content:
+            application/vnd.station.v4+json:
+              schema: { type: object, properties: { valid: { type: boolean } } }
+  /contracts/{contract}/stations/arrival:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    get:
+      tags: [Stations et vélos]
+      operationId: checkArrival
+      summary: "Contrôle d'arrivée à une position, sens de `valid` inconnu"
+      x-status: live
+      parameters:
+        - { name: latitude, in: query, schema: { type: number } }
+        - { name: longitude, in: query, schema: { type: number } }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: OK
+          content:
+            application/vnd.station.v4+json:
+              schema: { type: object, properties: { valid: { type: boolean } } }
+  /contracts/{contract}/stations/location:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    get:
+      tags: [Stations et vélos]
+      operationId: findStationByLocation
+      summary: 'Station à une position'
+      description: '`404 stations.exception.notfound.error` à la position exacte de la station 2002 (30/12/2026).'
+      x-status: described
+      parameters:
+        - { name: latitude, in: query, schema: { type: number } }
+        - { name: longitude, in: query, schema: { type: number } }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.station.v4+json:
+              schema: {}
   /contracts/{contract}/bikes:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
@@ -751,6 +1232,114 @@ paths:
               schema: { type: array, items: { type: object } }
 
   # ---------------------------------------------------------------- GBFS
+  /contracts/{contract}/bikes/{bikeNumber}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: bikeNumber, in: path, required: true, schema: { type: string }, example: '20449' }
+    get:
+      tags: [Stations et vélos]
+      operationId: getBike
+      summary: 'Un vélo, par numéro ou par UUID'
+      x-status: live
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '415': { description: '`Accept` versionné absent' }
+        '200':
+          description: OK
+          content:
+            application/vnd.bikes.v4+json:
+              schema: { $ref: '#/components/schemas/Bike' }
+  /contracts/{contract}/bikes/{bikeNumber}/ratings:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: bikeNumber, in: path, required: true, schema: { type: string }, example: '20449' }
+    get:
+      tags: [Stations et vélos]
+      operationId: getBikeRating
+      summary: "Note d'un vélo, par numéro seulement"
+      x-status: live
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: 'Vélo inconnu, ou UUID là où un numéro est attendu' }
+        '415': { description: '`Accept` versionné absent' }
+        '200':
+          description: OK
+          content:
+            application/vnd.bikes.v4+json:
+              schema:
+                {
+                  type: object,
+                  properties:
+                    {
+                      bikeId: { type: integer },
+                      ratingCount: { type: integer },
+                      value: { type: number },
+                      lastRatingDate: { type: string },
+                    },
+                }
+    post:
+      tags: [Stations et vélos]
+      operationId: rateBike
+      summary: 'Noter un vélo sans passer par un trajet'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/vnd.bikes.v2+json:
+            schema: {}
+          application/vnd.bikes.v3+json:
+            schema: {}
+          application/vnd.bikes.v4+json:
+            schema: {}
+          application/vnd.bikes.v5+json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.bikes.v2+json:
+              schema: {}
+            application/vnd.bikes.v3+json:
+              schema: {}
+            application/vnd.bikes.v4+json:
+              schema: {}
+            application/vnd.bikes.v5+json:
+              schema: {}
+  /contracts/{contract}/bikes/search:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    post:
+      tags: [Stations et vélos]
+      operationId: searchBikes
+      summary: 'Rechercher des vélos'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/vnd.bikes.v1+json:
+            schema: {}
+          application/vnd.bikes.v3+json:
+            schema: {}
+          application/vnd.bikes.v4+json:
+            schema: {}
+          application/vnd.bikes.v5+json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.bikes.v1+json:
+              schema: {}
+            application/vnd.bikes.v3+json:
+              schema: {}
+            application/vnd.bikes.v4+json:
+              schema: {}
+            application/vnd.bikes.v5+json:
+              schema: {}
   /contracts/{contract}/gbfs/gbfs.json:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
@@ -1056,6 +1645,149 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ForbiddenIdentity' }
         '200': { description: Echo du corps }
+  /contracts/{contract}/accounts/{accountId}/devices/account:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+    delete:
+      tags: [Compte]
+      operationId: unregisterAllDevices
+      summary: 'Retirer tous les tokens push du compte'
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.message.v2+json:
+              schema: {}
+  /contracts/{contract}/accounts/{accountId}/cases:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+    get:
+      tags: [Compte]
+      operationId: listCases
+      summary: 'Dossiers du compte, sans doute ceux du service client'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      parameters:
+        - { name: page, in: query, schema: { type: integer } }
+        - { name: size, in: query, schema: { type: integer } }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.account.v4+json:
+              schema: {}
+  /contracts/{contract}/accounts/{accountId}/user:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+    get:
+      tags: [Compte]
+      operationId: getIdentityProviderAccount
+      summary: 'Informations du compte côté Keycloak'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.account.v4+json:
+              schema: {}
+  /contracts/{contract}/accounts/{accountId}/users/mail:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+    patch:
+      tags: [Compte]
+      operationId: changeUserEmail
+      summary: "Changer l'adresse de connexion"
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/vnd.account.v4+json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200': { description: Forme inconnue }
+  /contracts/{contract}/accounts/{accountId}/users/password:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+    post:
+      tags: [Compte]
+      operationId: updatePassword
+      summary: 'Changer le code secret'
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/vnd.account.v4+json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200': { description: Forme inconnue }
+  /contracts/{contract}/accounts/{accountId}/users/reset:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+    post:
+      tags: [Compte]
+      operationId: sendUpdatePasswordMail
+      summary: 'Envoyer un e-mail de réinitialisation'
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200': { description: Forme inconnue }
+  /contracts/{contract}/accounts/{accountId}/tempAccesses:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+    post:
+      tags: [Compte]
+      operationId: createTempAccess
+      summary: 'Créer un accès temporaire'
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/vnd.account.v3+json:
+            schema: {}
+          application/vnd.account.v4+json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.account.v3+json:
+              schema: {}
+            application/vnd.account.v4+json:
+              schema: {}
   /contracts/{contract}/accounts/{accountId}/stationbookmarks/{stationNumber}:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1168,8 +1900,18 @@ paths:
               type: object
               required: [attachment]
               properties:
-                attachment: { type: string, format: binary, description: 'Un fichier ; le site accepte `application/pdf` et `image/*`.' }
-                lifeTime: { type: string, example: '44640000', description: Envoyé par le site seulement (`DEFAULT_DOCUMENT_LIFE_TIME`), unité non documentée. }
+                attachment:
+                  {
+                    type: string,
+                    format: binary,
+                    description: 'Un fichier ; le site accepte `application/pdf` et `image/*`.',
+                  }
+                lifeTime:
+                  {
+                    type: string,
+                    example: '44640000',
+                    description: 'Envoyé par le site seulement (`DEFAULT_DOCUMENT_LIFE_TIME`), unité non documentée.',
+                  }
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ForbiddenIdentity' }
@@ -1222,7 +1964,12 @@ paths:
               properties:
                 complaintType: { type: string, enum: [SUBSCRIPTION, PAYMENT, TRIP, PARKING] }
                 message: { type: string }
-                attachments: { type: array, items: { type: string, format: binary }, description: Une part par fichier. }
+                attachments:
+                  {
+                    type: array,
+                    items: { type: string, format: binary },
+                    description: Une part par fichier.,
+                  }
                 subscriptionId: { type: string, format: uuid }
                 tripId: { type: string }
                 transactionId: { type: string, format: uuid }
@@ -1267,6 +2014,50 @@ paths:
           content:
             application/vnd.offer.v2+json:
               schema: { $ref: '#/components/schemas/Offer' }
+  /contracts/{contract}/offers/{offerId}/price:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/offerId' }
+    post:
+      tags: [Offres et badges]
+      operationId: getOfferPrice
+      summary: 'Prix calculé (`GET` -> 405)'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/vnd.offer.v2+json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.offer.v2+json:
+              schema: {}
+  /contracts/{contract}/offers/{offerId}/reports:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/offerId' }
+    post:
+      tags: [Offres et badges]
+      operationId: sendOfferApplication
+      summary: 'Envoyer sans doute un dossier de souscription'
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/json:
+              schema: {}
   /contracts/{contract}/offers/{offerId}/supplements:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1356,6 +2147,35 @@ paths:
                     platforms: { type: array, items: { type: string } }
                     offerIds: { type: array, items: { type: integer } }
                     position: { type: integer }
+  /contracts/{contract}/offerGroups/{groupId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/groupId' }
+    get:
+      tags: [Offres et badges]
+      operationId: getOfferGroup
+      summary: "Un groupe d'offres"
+      x-status: live
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: OK
+          content:
+            application/vnd.offer.v2+json:
+              schema:
+                {
+                  type: object,
+                  properties:
+                    {
+                      id: { type: integer },
+                      contractCode: { type: string },
+                      title: { type: string },
+                      description: { type: string },
+                      platforms: { type: array, items: { type: string } },
+                      offerIds: { type: array, items: { type: integer } },
+                      position: { type: integer },
+                    },
+                }
   /contracts/{contract}/offerGroups/{groupId}/offers:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1427,7 +2247,13 @@ paths:
         `semitanFirstname`, `semitanLastname` et `semitanBirthdate` (README § 6.2).
       x-status: declared
       parameters:
-        - { name: badgeId, in: query, required: true, description: Numéro imprimé sur la carte, schema: { type: string } }
+        - {
+            name: badgeId,
+            in: query,
+            required: true,
+            description: Numéro imprimé sur la carte,
+            schema: { type: string },
+          }
         - { name: firstName, in: query, required: true, schema: { type: string } }
         - { name: lastName, in: query, required: true, schema: { type: string } }
         - { name: birthDate, in: query, required: true, schema: { type: string, format: date } }
@@ -1441,6 +2267,27 @@ paths:
         '404': { description: Carte inconnue (le site affiche « carte inexistante ») }
         '500': { description: Paramètres manquants ou mal formés }
 
+  /contracts/{contract}/cards/bind:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    post:
+      tags: [Offres et badges]
+      operationId: bindCard
+      summary: 'Associer sans doute une carte'
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/vnd.card.v3+json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.card.v3+json:
+              schema: {}
   /contracts/{contract}/cards:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     post:
@@ -1462,7 +2309,10 @@ paths:
           application/vnd.card.v3+json:
             schema: { $ref: '#/components/schemas/CardAction' }
       responses:
-        '404': { description: Couple web (`cards:read`) — rôle accepté, échec métier (carte / compte introuvable avec un faux numéro) }
+        '404':
+          {
+            description: 'Couple web (`cards:read`) : rôle accepté, échec métier (carte / compte introuvable avec un faux numéro)',
+          }
         '403': { description: '`role.not.allowed` — couple mobile, sans rôle `cards`' }
         '415': { description: Media-type autre que `application/vnd.card.v3+json` }
     delete:
@@ -1476,7 +2326,10 @@ paths:
       x-status: live
       security: [{ Taknv1: [] }]
       responses:
-        '403': { description: '`role.not.allowed` — aucun couple public (mobile ni web) ne porte le rôle d''écriture `cards`' }
+        '403':
+          {
+            description: "`role.not.allowed` — aucun couple public (mobile ni web) ne porte le rôle d'écriture `cards`",
+          }
 
   # ---------------------------------------------------------------- Abonnements
   /contracts/{contract}/accounts/{accountId}/subscriptions:
@@ -1512,7 +2365,11 @@ paths:
             in: query,
             style: form,
             explode: true,
-            schema: { type: array, items: { type: string, enum: [CLOSED, INCOMPLETE_FILE, NOT_VALID_YET] } },
+            schema:
+              {
+                type: array,
+                items: { type: string, enum: [CLOSED, INCOMPLETE_FILE, NOT_VALID_YET] },
+              },
             description: 'Exclut les abonnements portant ce statut (répétable, app 3.6.1)',
           }
         - {
@@ -1578,7 +2435,7 @@ paths:
       tags: [Abonnements]
       operationId: getPeriodReceipt
       summary: Reçu PDF d'une période (sans corps)
-      description: 'Avec `Accept: application/json` -> document base64 ; sans `Accept`, le PDF brut est renvoyé. L''app Android 3.6.1 (`ug/n`) envoie le `POST` sans corps ni `Content-Type`, avec `Accept: application/json`.'
+      description: "Avec `Accept: application/json` -> document base64 ; sans `Accept`, le PDF brut est renvoyé. L'app Android 3.6.1 (`ug/n`) envoie le `POST` sans corps ni `Content-Type`, avec `Accept: application/json`."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: live
       responses:
@@ -1591,6 +2448,104 @@ paths:
               schema: { $ref: '#/components/schemas/TranslatedDocument' }
             application/pdf:
               schema: { type: string, contentEncoding: binary }
+  /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/periods:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { $ref: '#/components/parameters/subscriptionId' }
+    post:
+      tags: [Abonnements]
+      operationId: createPeriod
+      summary: 'Créer une période'
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/vnd.subscription.v4+json:
+            schema: {}
+          application/vnd.subscription.v5+json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.subscription.v4+json:
+              schema: {}
+            application/vnd.subscription.v5+json:
+              schema: {}
+  /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/promocode/associate:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { $ref: '#/components/parameters/subscriptionId' }
+    post:
+      tags: [Abonnements]
+      operationId: associatePromocode
+      summary: 'Associer un code promotionnel'
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/vnd.subscription.v6+json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.subscription.v6+json:
+              schema: {}
+  /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/offers:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { $ref: '#/components/parameters/subscriptionId' }
+    get:
+      tags: [Abonnements]
+      operationId: listSubscriptionRenewalOffers
+      summary: 'Offres de renouvellement (Pikari0, 2018)'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      parameters:
+        - { name: platform, in: query, schema: { type: string } }
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.offer.v1+json:
+              schema: {}
+            application/vnd.offer.v2+json:
+              schema: {}
+  /contracts/{contract}/accounts/{accountId}/periods/{periodId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { name: periodId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Abonnements]
+      operationId: getPeriod
+      summary: 'Une période'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.subscription.v5+json:
+              schema: {}
   /contracts/{contract}/accounts/{accountId}/periods:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1721,7 +2676,7 @@ paths:
       tags: [Trajets et statistiques]
       operationId: getOngoingTrips
       summary: Trajet en cours (`[]` sinon)
-      description: "Les apps 3.6.1 (sept. 2026, iOS et Android `ug/s.e`) demandent `application/vnd.trip.v6+json`. Les deux `Accept` répondent `200` (vérifié live le 15/09/2026) ; le 15/10/2026, `GET /trips` a rendu la même réponse en v5 et en v6."
+      description: 'Les apps 3.6.1 (sept. 2026, iOS et Android `ug/s.e`) demandent `application/vnd.trip.v6+json`. Les deux `Accept` répondent `200` (vérifié live le 15/09/2026) ; le 15/10/2026, `GET /trips` a rendu la même réponse en v5 et en v6.'
       security: [{ Taknv1: [], Identity: [] }]
       x-status: live
       responses:
@@ -1758,7 +2713,18 @@ paths:
                   {
                     type: string,
                     enum:
-                      [REQUESTED, STARTED, FINISHED, REJECTED, TIMEOUT, PAUSED, AUTO_FINISHED, ERROR, WARNING, REVERSED],
+                      [
+                        REQUESTED,
+                        STARTED,
+                        FINISHED,
+                        REJECTED,
+                        TIMEOUT,
+                        PAUSED,
+                        AUTO_FINISHED,
+                        ERROR,
+                        WARNING,
+                        REVERSED,
+                      ],
                   },
               },
             description: 'Répétable',
@@ -1811,6 +2777,72 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/BikeRate' }
+  /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/trips/ongoing:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { $ref: '#/components/parameters/subscriptionId' }
+    get:
+      tags: [Trajets et statistiques]
+      operationId: getSubscriptionOngoingTrip
+      summary: "Trajet en cours d'un abonnement"
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.trip.v5+json:
+              schema: {}
+            application/vnd.trip.v6+json:
+              schema: {}
+  /contracts/{contract}/accounts/{accountId}/trips/{tripId}/resume:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { $ref: '#/components/parameters/tripId' }
+    post:
+      tags: [Trajets et statistiques]
+      operationId: resumeTrip
+      summary: 'Reprendre un trajet'
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.trip.v5+json:
+              schema: {}
+            application/vnd.trip.v6+json:
+              schema: {}
+  /contracts/{contract}/accounts/{accountId}/trips/{tripId}/reversal:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { $ref: '#/components/parameters/tripId' }
+    post:
+      tags: [Trajets et statistiques]
+      operationId: reverseTrip
+      summary: 'Annuler sans doute un trajet facturé'
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.trip.v5+json:
+              schema: {}
+            application/vnd.trip.v6+json:
+              schema: {}
   /contracts/{contract}/accounts/{accountId}/stats:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1991,7 +3023,8 @@ paths:
         - {
             name: natures,
             in: query,
-            schema: { type: string, enum: [SUBSCRIPTION, RENEWAL, CONSUMPTION, CONSUMPTION_REDUCTION] },
+            schema:
+              { type: string, enum: [SUBSCRIPTION, RENEWAL, CONSUMPTION, CONSUMPTION_REDUCTION] },
           }
         - {
             name: saleDateAfter,
@@ -2017,6 +3050,125 @@ paths:
           content:
             application/vnd.sale.v1+json:
               schema: { type: array, items: { $ref: '#/components/schemas/Sale' } }
+  /contracts/{contract}/accounts/{accountId}/sales/{saleId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { name: saleId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Paiement]
+      operationId: getSale
+      summary: 'Une vente'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.sale.v1+json:
+              schema: {}
+  /contracts/{contract}/accounts/{accountId}/payment/invalidate:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+    post:
+      tags: [Paiement]
+      operationId: invalidatePayment
+      summary: 'Invalider sans doute le moyen de paiement'
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.payment.v3+json:
+              schema: {}
+  /contracts/{contract}/accounts/{accountId}/pay:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+    post:
+      tags: [Paiement]
+      operationId: pay
+      summary: 'Payer'
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/vnd.pay.v1+json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.pay.v1+json:
+              schema: {}
+  /contracts/{contract}/accounts/{accountId}/pay/payment-infos:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+    get:
+      tags: [Paiement]
+      operationId: getPaymentInfos
+      summary: 'Moyen de paiement enregistré'
+      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11).'
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.pay.v1+json:
+              schema: {}
+            application/vnd.pay.v2+json:
+              schema: {}
+    post:
+      tags: [Paiement]
+      operationId: createPaymentInfos
+      summary: 'Enregistrer un moyen de paiement'
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      requestBody:
+        description: Forme inconnue.
+        content:
+          application/vnd.pay.v1+json:
+            schema: {}
+          application/vnd.pay.v2+json:
+            schema: {}
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200':
+          description: Forme inconnue
+          content:
+            application/vnd.pay.v1+json:
+              schema: {}
+            application/vnd.pay.v2+json:
+              schema: {}
+    delete:
+      tags: [Paiement]
+      operationId: deletePaymentInfos
+      summary: 'Supprimer le moyen de paiement'
+      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (README § 5.11). Effet réel : ne pas l'appeler pour voir."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '200': { description: Forme inconnue }
   /contracts/{contract}/accounts/{accountId}/pay/checkout:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2200,6 +3352,36 @@ paths:
                     i18nKey: { type: string }
                     enable: { type: boolean }
                     reward: { type: integer }
+  /contracts/{contract}/rewards/configurations/{name}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: name, in: path, required: true, schema: { type: string }, example: RATE_BIKE }
+    get:
+      tags: [Récompenses]
+      operationId: getRewardRule
+      summary: 'Une règle du programme fidélité'
+      x-status: live
+      responses:
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '415': { description: '`Accept` versionné absent' }
+        '200':
+          description: OK
+          content:
+            application/vnd.rewards.v5+json:
+              schema:
+                {
+                  type: object,
+                  properties:
+                    {
+                      id: { type: string },
+                      contractName: { type: string },
+                      name: { type: string },
+                      type: { type: string },
+                      i18nKey: { type: string },
+                      enable: { type: boolean },
+                      reward: { type: integer },
+                    },
+                }
 
   # ---------------------------------------------------------------- Process
   /contracts/{contract}/accounts/{accountId}/processes:
@@ -2244,8 +3426,7 @@ paths:
             schema:
               {
                 type: array,
-                items:
-                  { type: string, enum: [incident_type, subscription_condition_status] },
+                items: { type: string, enum: [incident_type, subscription_condition_status] },
               },
             description: 'Répétable. Lu dans le binaire Android (3.3.10, inchangé en 3.6.1), jamais exercé en capture.',
           }
@@ -2508,7 +3689,7 @@ components:
       description: Réponse de `POST`/`DELETE /cards` (modèle `CardActionResult` de l'APK). Non observée en vrai.
       properties:
         cardState: { type: integer }
-        cardErrorMessage: { type: string, nullable: true }
+        cardErrorMessage: { type: [string, 'null'] }
 
     Error:
       type: object
@@ -2628,12 +3809,20 @@ components:
         bonus:
           type: boolean
           description: Station bonus, la repose y rapporte des points (règle `TRIP_BONUS`). Aucune à Lyon au 24/09/2026.
-        description: { type: string, description: 'Lue par l''app Android 3.3.10 ; absente de la réponse donnée en exemple (§ 5.2)' }
+        description:
+          {
+            type: string,
+            description: "Lue par l'app Android 3.3.10 ; absente de la réponse donnée en exemple (§ 5.2)",
+          }
         address: { type: string }
         location:
           type: object
           properties: { latitude: { type: number }, longitude: { type: number } }
-        hasShape: { type: boolean, description: 'Vrai quand `shape` décrit la zone de la station virtuelle' }
+        hasShape:
+          {
+            type: boolean,
+            description: 'Vrai quand `shape` décrit la zone de la station virtuelle',
+          }
         shape:
           type: [object, 'null']
           description: Zone de la station virtuelle, lue par l'app Android 3.3.10
@@ -2771,10 +3960,10 @@ components:
         updatedAt: { type: string }
         isReserved:
           type: boolean
-          description: 'Le vélo est réservé. En station, une réservation laisse `status` à `AVAILABLE` et lève ce champ ; `RESERVED` ne s''y voit pas (mesuré le 07/10/2026, README § 5.2). Un client tient pour réservé un vélo `RESERVED`, ou `AVAILABLE` avec `isReserved` : le champ reste levé sur des vélos partis ou en maintenance (parc du 01/12/2026, 153 vélos `RENTED`). Peut rester `true` quelque temps sur un vélo `RENTED`. `bikes.v4` seulement, lu par aucun client officiel'
+          description: "Le vélo est réservé. En station, une réservation laisse `status` à `AVAILABLE` et lève ce champ ; `RESERVED` ne s'y voit pas (mesuré le 07/10/2026, README § 5.2). Un client tient pour réservé un vélo `RESERVED`, ou `AVAILABLE` avec `isReserved` : le champ reste levé sur des vélos partis ou en maintenance (parc du 01/12/2026, 153 vélos `RENTED`). Peut rester `true` quelque temps sur un vélo `RENTED`. `bikes.v4` seulement, lu par aucun client officiel"
         energySource:
           type: integer
-          description: '`0` mécanique, `1` ou `2` électrique ; absent sur les vélos à batterie `REMOVABLE` (e-Vélo''v à batterie amovible). `bikes.v4` seulement, lu par aucun client'
+          description: "`0` mécanique, `1` ou `2` électrique ; absent sur les vélos à batterie `REMOVABLE` (e-Vélo'v à batterie amovible). `bikes.v4` seulement, lu par aucun client"
         lastTripDateTime:
           type: string
           description: Dernier trajet ; le seul champ qui dise si le vélo roule vraiment (`status` garde des fiches dormantes)
@@ -2854,8 +4043,14 @@ components:
         ageMin: { type: integer }
         ageMax: { type: integer, description: Borne exclue. }
         blocking: { type: boolean }
-        modelId: { type: string, format: uuid, description: 'Modèle à remplir, lu par `GET /assets/{modelId}`.' }
-        typeReference: { type: [string, 'null'], description: 'Renvoyé tel quel en `proofs[].type` du process.' }
+        modelId:
+          {
+            type: string,
+            format: uuid,
+            description: 'Modèle à remplir, lu par `GET /assets/{modelId}`.',
+          }
+        typeReference:
+          { type: [string, 'null'], description: 'Renvoyé tel quel en `proofs[].type` du process.' }
 
     Offer:
       type: object
@@ -2986,7 +4181,7 @@ components:
 
     Trip:
       type: object
-      description: '`Accept: application/vnd.trip.v5+json` (l''app 3.6.1 demande `v6`, même réponse sur les trajets comparés le 15/10/2026). Un trajet passé peut sortir anonymisé, sans `movementRef`, `bikeNumber`, `startStation`, `startStand`, `endStation` ni `endStand` (vu dès 12 jours) : `duration` en minutes arrondies au supérieur ; `bikeType` 0 = mécanique, 1 = électrique ; `origin` 4 = smartphone'
+      description: "`Accept: application/vnd.trip.v5+json` (l'app 3.6.1 demande `v6`, même réponse sur les trajets comparés le 15/10/2026). Un trajet passé peut sortir anonymisé, sans `movementRef`, `bikeNumber`, `startStation`, `startStand`, `endStation` ni `endStand` (vu dès 12 jours) : `duration` en minutes arrondies au supérieur ; `bikeType` 0 = mécanique, 1 = électrique ; `origin` 4 = smartphone"
       properties:
         id: { type: string, format: uuid }
         movementRef: { type: string }
@@ -3026,7 +4221,7 @@ components:
         reducedPrice: { type: integer }
         litigious: { type: boolean }
         isSpecial: { type: boolean }
-        isRated: { type: boolean, description: '`false` -> l''app propose de noter le vélo' }
+        isRated: { type: boolean, description: "`false` -> l'app propose de noter le vélo" }
         token: { type: string, description: Code du trajet }
         bikeType: { type: integer, enum: [0, 1] }
         origin: { type: integer }
@@ -3058,7 +4253,11 @@ components:
       description: 'Motif de défaut signalable, `Accept: application/vnd.defect-type.v1+json`.'
       properties:
         id: { type: string, format: uuid }
-        label: { type: string, description: 'Libellé serveur (« Frein »), que l''app officielle n''affiche pas' }
+        label:
+          {
+            type: string,
+            description: "Libellé serveur (« Frein »), que l'app officielle n'affiche pas",
+          }
         rating: { type: integer }
         order:
           type: [integer, 'null']
@@ -3158,12 +4357,18 @@ components:
         updatedAt: { type: string }
         amount: { type: integer }
         direction: { type: string, enum: [DEBIT, CREDIT] }
-        status: { type: string, examples: [PAID], description: 'Filtre `GET /sales` : PAID, TO_INVOICE, TO_CONTROL' }
+        status:
+          {
+            type: string,
+            examples: [PAID],
+            description: 'Filtre `GET /sales` : PAID, TO_INVOICE, TO_CONTROL',
+          }
         transactionId: { type: string, format: uuid }
         subscriptionType: { type: string }
         pankey: { type: string }
         accountType: { type: string }
-        platform: { type: string, description: 'Présent sur les ventes de période (`MOBILE`, `WEB`...)' }
+        platform:
+          { type: string, description: 'Présent sur les ventes de période (`MOBILE`, `WEB`...)' }
         paybackAmount: { type: integer }
         saleAdditionnalInfo:
           type: object
@@ -3210,7 +4415,11 @@ components:
             description: '`name` de la règle (`RATE_BIKE`...) pour un crédit, `REDUCTION` pour un débit',
             examples: [RATE_BIKE, REDUCTION],
           }
-        reference: { type: string, description: 'Id du trajet pour un débit ; la chaîne `"null"` pour un crédit de règle' }
+        reference:
+          {
+            type: string,
+            description: 'Id du trajet pour un débit ; la chaîne `"null"` pour un crédit de règle',
+          }
         referenceType: { type: string, enum: [TRIP] }
         createdAt: { type: string }
         updatedAt: { type: string }

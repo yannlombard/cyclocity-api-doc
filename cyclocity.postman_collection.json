@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "b1f4c0e2-7c3a-4d0e-9f11-cyclocity2026",
     "name": "API Cyclocity (Vélo'v Lyon), non officielle",
-    "description": "Collection dérivée de README.md (captures fév.-mars 2026 avec l'app iOS 3.3.1, sept. 2026 avec la 3.6.1 ; vérifications live 18/08/2026). Non officielle, sans garantie ; utilisez uniquement votre propre compte. Préfixe des noms : ✅ observé, ✅ live vérifié par requête directe, 🌐 déclaré dans le front web, 📱 lu dans le binaire de l'app Android officielle 3.3.10 (non exercé en capture). Les requêtes marquées ⚠️ sont des actions réelles et payantes.\n\nMise en route : 1) exécuter « 0. Auth / Client token » (remplit {{takn}}) ; 2) pour la partie compte, coller un access token Keycloak dans {{identity}} (flow OIDC/PKCE headless, § 3.2 de la doc) et votre email dans {{email}}, puis exécuter « Résoudre mon accountId ». Voir aussi cyclocity.openapi.yaml.\n\nSource et mises à jour : https://github.com/yannlombard/cyclocity-api-doc, © 2026 Yann Lombard, sous licence CC BY 4.0.",
+    "description": "Collection dérivée de README.md (captures fév.-mars 2026 avec l'app iOS 3.3.1, sept. 2026 avec la 3.6.1 ; vérifications live 18/08/2026 et 30/12/2026). Non officielle, sans garantie ; utilisez uniquement votre propre compte. Préfixe des noms : ✅ observé, ✅ live vérifié par requête directe, 🌐 déclaré dans le front web, 📱 lu dans le binaire de l'app Android officielle 3.3.10 (non exercé en capture). Les requêtes marquées ⚠️ sont des actions réelles et payantes.\n\nMise en route : 1) exécuter « 0. Auth / Client token » (remplit {{takn}}) ; 2) pour la partie compte, coller un access token Keycloak dans {{identity}} (flow OIDC/PKCE headless, § 3.2 de la doc) et votre email dans {{email}}, puis exécuter « Résoudre mon accountId ». Voir aussi cyclocity.openapi.yaml.\n\nSource et mises à jour : https://github.com/yannlombard/cyclocity-api-doc, © 2026 Yann Lombard, sous licence CC BY 4.0.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -498,6 +498,176 @@
             "description": "[{ id, name, ageMin?, ageMax?, blocking, modelId?, typeReference? }]. Une offre porte les siens dans offer.proofs ; le site ne demande que ceux dont la tranche d'âge contient l'âge du compte (ageMin ≤ âge < ageMax). Correspondance offres de Lyon / justificatifs : README § 5.1."
           },
           "id": "cyclocity-01-13"
+        },
+        {
+          "name": "✅ live Une boutique",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Taknv1 {{takn}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/vnd.shop.v1+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/{{contract}}/shops/{{shopId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts", "{{contract}}", "shops", "{{shopId}}"]
+            },
+            "description": ""
+          },
+          "id": "cyclocity-01-14"
+        },
+        {
+          "name": "✅ live Actualités (vide sur Lyon)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Taknv1 {{takn}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/{{contract}}/news?page=0&size=5",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts", "{{contract}}", "news"],
+              "query": [
+                {
+                  "key": "page",
+                  "value": "0"
+                },
+                {
+                  "key": "size",
+                  "value": "5"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "id": "cyclocity-01-15"
+        },
+        {
+          "name": "✅ live Langues du contrat",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Taknv1 {{takn}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/{{contract}}/locales",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts", "{{contract}}", "locales"]
+            },
+            "description": ""
+          },
+          "id": "cyclocity-01-16"
+        },
+        {
+          "name": "✅ live Une langue",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Taknv1 {{takn}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/{{contract}}/locales/fr",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts", "{{contract}}", "locales", "fr"]
+            },
+            "description": ""
+          },
+          "id": "cyclocity-01-17"
+        },
+        {
+          "name": "✅ live Un justificatif",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Taknv1 {{takn}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/{{contract}}/locales/fr/proofs/{{proofId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts", "{{contract}}", "locales", "fr", "proofs", "{{proofId}}"]
+            },
+            "description": ""
+          },
+          "id": "cyclocity-01-18"
+        },
+        {
+          "name": "✅ live Une option",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Taknv1 {{takn}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/{{contract}}/options/{{optionId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts", "{{contract}}", "options", "{{optionId}}"]
+            },
+            "description": ""
+          },
+          "id": "cyclocity-01-19"
+        },
+        {
+          "name": "✅ live Articles (vide sur Lyon)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Taknv1 {{takn}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/{{contract}}/items",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts", "{{contract}}", "items"]
+            },
+            "description": ""
+          },
+          "id": "cyclocity-01-20"
+        },
+        {
+          "name": "✅ live Un type de défaut (refusé au token web)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Taknv1 {{takn}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/vnd.defect-type.v1+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/{{contract}}/defect-types/{{defectTypeId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts", "{{contract}}", "defect-types", "{{defectTypeId}}"]
+            },
+            "description": ""
+          },
+          "id": "cyclocity-01-21"
         }
       ],
       "id": "cyclocity-01"
@@ -549,7 +719,7 @@
           "id": "cyclocity-02-01"
         },
         {
-          "name": "✅ live Station info",
+          "name": "⚠️ live Station info (404 le 30/12/2026)",
           "request": {
             "method": "GET",
             "header": [
@@ -717,6 +887,141 @@
             "description": ""
           },
           "id": "cyclocity-02-09"
+        },
+        {
+          "name": "✅ live Vélos d'une station, forme courte",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Taknv1 {{takn}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/vnd.station.v4+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/{{contract}}/stations/{{stationNumber}}/bikes",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts", "{{contract}}", "stations", "{{stationNumber}}", "bikes"]
+            },
+            "description": ""
+          },
+          "id": "cyclocity-02-10"
+        },
+        {
+          "name": "✅ live Contrôle de départ (sens inconnu)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Taknv1 {{takn}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/vnd.station.v4+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/{{contract}}/stations/departure?latitude=45.7578&longitude=4.8320",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts", "{{contract}}", "stations", "departure"],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "45.7578"
+                },
+                {
+                  "key": "longitude",
+                  "value": "4.8320"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "id": "cyclocity-02-11"
+        },
+        {
+          "name": "✅ live Contrôle d'arrivée (sens inconnu)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Taknv1 {{takn}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/vnd.station.v4+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/{{contract}}/stations/arrival?latitude=45.7578&longitude=4.8320",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts", "{{contract}}", "stations", "arrival"],
+              "query": [
+                {
+                  "key": "latitude",
+                  "value": "45.7578"
+                },
+                {
+                  "key": "longitude",
+                  "value": "4.8320"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "id": "cyclocity-02-12"
+        },
+        {
+          "name": "✅ live Un vélo, en objet",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Taknv1 {{takn}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/vnd.bikes.v4+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/{{contract}}/bikes/{{bikeNumber}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts", "{{contract}}", "bikes", "{{bikeNumber}}"]
+            },
+            "description": ""
+          },
+          "id": "cyclocity-02-13"
+        },
+        {
+          "name": "✅ live Note d'un vélo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Taknv1 {{takn}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/vnd.bikes.v4+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/{{contract}}/bikes/{{bikeNumber}}/ratings",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts", "{{contract}}", "bikes", "{{bikeNumber}}", "ratings"]
+            },
+            "description": ""
+          },
+          "id": "cyclocity-02-14"
         }
       ],
       "id": "cyclocity-02"
@@ -729,7 +1034,7 @@
           "name": "✅ Profil",
           "request": {
             "method": "GET",
-            "description": "Compte supprimé : `403`, page HTML sans `code` ; session Keycloak fermée, compte présent : `200`. De quoi savoir après coup si ACCOUNT_UNSUBSCRIBE a abouti (README § 6.5, relevé du 30/10/2026). Un access token expiré donne aussi `403`.",
+            "description": "",
             "header": [
               {
                 "key": "Authorization",
@@ -748,8 +1053,7 @@
               "raw": "{{baseUrl}}/contracts/{{contract}}/accounts/{{accountId}}",
               "host": ["{{baseUrl}}"],
               "path": ["contracts", "{{contract}}", "accounts", "{{accountId}}"]
-            },
-            "description": ""
+            }
           },
           "id": "cyclocity-03-00"
         },
@@ -1570,6 +1874,29 @@
             "description": "DEACTIVATE. Contrairement à POST, DELETE est refusé même au couple WEB (403 role.not.allowed, 29/10/2026) : il exige un rôle cards d'écriture absent des trois couples publics ; le couple mobile aussi 403."
           },
           "id": "cyclocity-04-10"
+        },
+        {
+          "name": "✅ live Un groupe d'offres",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Taknv1 {{takn}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/vnd.offer.v2+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/{{contract}}/offerGroups/{{groupId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts", "{{contract}}", "offerGroups", "{{groupId}}"]
+            },
+            "description": ""
+          },
+          "id": "cyclocity-04-11"
         }
       ],
       "id": "cyclocity-04"
@@ -2576,6 +2903,29 @@
             "description": "ACTION RÉELLE : débite les points du reward PROMOCODE de « Règles du programme fidélité » (50). Lu dans le binaire Android 3.3.10 (qi/j.b(), écran reward/invite), jamais exercé (📱). POST sans corps. Réponse { promoCode, offerId, badgeId, badgeType, rewardsSpent } : le ticket n'existe pas encore, l'app enchaîne un process SHORT_TERM_SUBSCRIPTION_V2 sur le même compte avec promocode, offerId et badgeId typés Long, badgeType, startDate, platform MOBILE et les paramètres navigateur. Le ticket obtenu (offre 579060 « Invitation ami ») vaut 1 trajet, 24 h, pour libérer un second vélo. Refus : rewards.exception.insufficient.rewards, rewards.exception.locked.account, rewards.exception.no.valid.subscription. Les points ne remplacent pas une formule (APK 3.6.1, 25/10/2026) : sans abonnement en cours, le serveur refuse en rewards.exception.no.valid.subscription ; l'app ne vérifie que l'entrée PROMOCODE et le solde. Non vérifié : si un ticket ST en cours suffit. Voir § 5.8."
           },
           "id": "cyclocity-07-11"
+        },
+        {
+          "name": "✅ live Une règle du programme fidélité",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Taknv1 {{takn}}"
+              },
+              {
+                "key": "Accept",
+                "value": "application/vnd.rewards.v5+json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/contracts/{{contract}}/rewards/configurations/RATE_BIKE",
+              "host": ["{{baseUrl}}"],
+              "path": ["contracts", "{{contract}}", "rewards", "configurations", "RATE_BIKE"]
+            },
+            "description": ""
+          },
+          "id": "cyclocity-07-12"
         }
       ],
       "id": "cyclocity-07"
@@ -2942,6 +3292,18 @@
       "key": "proofDocumentId",
       "value": "",
       "description": "Rempli par « Téléverser un justificatif »"
+    },
+    {
+      "key": "shopId",
+      "value": ""
+    },
+    {
+      "key": "optionId",
+      "value": ""
+    },
+    {
+      "key": "proofId",
+      "value": ""
     }
   ]
 }
