@@ -1116,7 +1116,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["contracts", "{{contract}}", "accounts", "{{accountId}}"]
             },
-            "description": "Les champs que l'app officielle fait compléter à un compte neuf (`CompleteAccountActivity`). Ils suffisent à porter `completion` à 1.0, sans adresse. `sex` vaut `M` ou `F`, `O` seulement si la feature `gender.other.enabled` du contrat est vraie. Un téléphone hors plage attribuée rend `400 accounts.exception.validation.failed`.",
+            "description": "Les champs que l'app officielle fait compléter à un compte neuf. Ils suffisent à porter `completion` à 1.0, sans adresse. `sex` vaut `M` ou `F`, `O` seulement si la feature `gender.other.enabled` du contrat est vraie. Un téléphone hors plage attribuée rend `400 accounts.exception.validation.failed`.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"sex\": \"M\",\n  \"firstName\": \"Jean\",\n  \"lastName\": \"Dupont\",\n  \"birthDate\": \"1984-09-12\",\n  \"phoneNumber\": \"+33600000000\"\n}",
@@ -1465,7 +1465,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["contracts", "{{contract}}", "accounts", "{{accountId}}", "documents"]
             },
-            "description": "Ce que fait le site dès qu'un fichier est choisi à l'étape « Justificatifs », avant l'achat (app Android 3.6.1 : qi/d.c). Dépose un fichier réel sur le compte. Part attachment : un PDF ou une image ; lifeTime n'est envoyé que par le site. Réponse { documentId }, à passer dans proofs du process de souscription (doc § 6.2). Non exercé : relu dans le bundle du site et l'APK le 28/10/2026.",
+            "description": "Ce que fait le site dès qu'un fichier est choisi à l'étape « Justificatifs », avant l'achat (app Android 3.6.1). Dépose un fichier réel sur le compte. Part attachment : un PDF ou une image ; lifeTime n'est envoyé que par le site. Réponse { documentId }, à passer dans proofs du process de souscription (doc § 6.2). Non exercé : relu dans le bundle du site et l'APK le 28/10/2026.",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -1518,7 +1518,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["contracts", "{{contract}}", "accounts", "{{accountId}}", "documents"]
             },
-            "description": "Ce que fait le site quand on retire un fichier avant l'achat (app Android 3.6.1 : qi/d.b). Non exercé.",
+            "description": "Ce que fait le site quand on retire un fichier avant l'achat (app Android 3.6.1). Non exercé.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"documentIds\": [\"{{proofDocumentId}}\"]\n}",
@@ -1550,7 +1550,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["contracts", "{{contract}}", "accounts", "{{accountId}}", "mail"]
             },
-            "description": "ENVOIE UN VRAI MESSAGE au service client Vélo'v. complaintType : SUBSCRIPTION, PAYMENT, TRIP ou PARKING. Une part attachments par fichier : c'est la voie pour envoyer un justificatif après l'achat. Selon l'écran, le site ajoute subscriptionId, tripId, transactionId, date, amount, status ; l'app Android 3.6.1 (qi/e.a) aussi parkingId, parkingNumber, parkingName. Non exercé.",
+            "description": "ENVOIE UN VRAI MESSAGE au service client Vélo'v. complaintType : SUBSCRIPTION, PAYMENT, TRIP ou PARKING. Une part attachments par fichier : c'est la voie pour envoyer un justificatif après l'achat. Selon l'écran, le site ajoute subscriptionId, tripId, transactionId, date, amount, status ; l'app Android 3.6.1 aussi parkingId, parkingNumber, parkingName. Non exercé.",
             "body": {
               "mode": "formdata",
               "formdata": [
@@ -2900,7 +2900,7 @@
                 "promocode"
               ]
             },
-            "description": "ACTION RÉELLE : débite les points du reward PROMOCODE de « Règles du programme fidélité » (50). Lu dans le binaire Android 3.3.10 (qi/j.b(), écran reward/invite), jamais exercé (📱). POST sans corps. Réponse { promoCode, offerId, badgeId, badgeType, rewardsSpent } : le ticket n'existe pas encore, l'app enchaîne un process SHORT_TERM_SUBSCRIPTION_V2 sur le même compte avec promocode, offerId et badgeId typés Long, badgeType, startDate, platform MOBILE et les paramètres navigateur. Le ticket obtenu (offre 579060 « Invitation ami ») vaut 1 trajet, 24 h, pour libérer un second vélo. Refus : rewards.exception.insufficient.rewards, rewards.exception.locked.account, rewards.exception.no.valid.subscription. Les points ne remplacent pas une formule (APK 3.6.1, 25/10/2026) : sans abonnement en cours, le serveur refuse en rewards.exception.no.valid.subscription ; l'app ne vérifie que l'entrée PROMOCODE et le solde. Non vérifié : si un ticket ST en cours suffit. Voir § 5.8."
+            "description": "ACTION RÉELLE : débite les points du reward PROMOCODE de « Règles du programme fidélité » (50). Lu dans le binaire Android 3.3.10 (écran reward/invite), jamais exercé (📱). POST sans corps. Réponse { promoCode, offerId, badgeId, badgeType, rewardsSpent } : le ticket n'existe pas encore, l'app enchaîne un process SHORT_TERM_SUBSCRIPTION_V2 sur le même compte avec promocode, offerId et badgeId typés Long, badgeType, startDate, platform MOBILE et les paramètres navigateur. Le ticket obtenu (offre 579060 « Invitation ami ») vaut 1 trajet, 24 h, pour libérer un second vélo. Refus : rewards.exception.insufficient.rewards, rewards.exception.locked.account, rewards.exception.no.valid.subscription. Les points ne remplacent pas une formule (APK 3.6.1, 25/10/2026) : sans abonnement en cours, le serveur refuse en rewards.exception.no.valid.subscription ; l'app ne vérifie que l'entrée PROMOCODE et le solde. Non vérifié : si un ticket ST en cours suffit. Voir § 5.8."
           },
           "id": "cyclocity-07-11"
         },
@@ -3108,7 +3108,7 @@
               "host": ["{{baseUrl}}"],
               "path": ["contracts", "{{contract}}", "accounts", "{{accountId}}", "processes"]
             },
-            "description": "ACTION RÉELLE : change le support d'accès de l'abonnement et débite le amountReedit du badge sur la carte enregistrée s'il dépasse zéro (Carte Vélo'v OWNER : 5 €, envoyée à l'adresse du compte). Paramètres de fl/a.h dans l'app Android 3.6.1 ; depuis l'aide de l'app (carte perdue), processOrigin: Selfcare en plus. cgauVersion = valeur de « CGU valides (VLS) ». Une carte partenaire EXTERNAL reste en BADGE_WAITING_ASSOCIATION jusqu'à son passage à une borne (doc § 5.4). Non exercé.",
+            "description": "ACTION RÉELLE : change le support d'accès de l'abonnement et débite le amountReedit du badge sur la carte enregistrée s'il dépasse zéro (Carte Vélo'v OWNER : 5 €, envoyée à l'adresse du compte). Paramètres de l'app Android 3.6.1 ; depuis l'aide de l'app (carte perdue), processOrigin: Selfcare en plus. cgauVersion = valeur de « CGU valides (VLS) ». Une carte partenaire EXTERNAL reste en BADGE_WAITING_ASSOCIATION jusqu'à son passage à une borne (doc § 5.4). Non exercé.",
             "body": {
               "mode": "raw",
               "raw": "{\n  \"type\": \"CHANGE_BADGE\",\n  \"parameters\": {\n    \"platform\": \"MOBILE\",\n    \"offerId\": \"<[Format : java.lang.Long]>75171\",\n    \"cgauVersion\": \"003.002\",\n    \"badgeId\": \"<[Format : java.lang.Long]>40\",\n    \"badgeType\": \"EXTERNAL\",\n    \"subscriptionId\": \"<[Format : java.util.UUID]>{{subscriptionId}}\",\n    \"supplements\": [],\n    \"proofs\": [],\n    \"optionIds\": [],\n    \"optInPartner\": false,\n    \"optInSystem\": false,\n    \"tacitResubscription\": true,\n    \"browserJavaEnabled\": true,\n    \"browserTimeZone\": -60,\n    \"browserColorDepth\": 32,\n    \"browserScreenWidth\": 402,\n    \"browserScreenHeight\": 874\n  }\n}",

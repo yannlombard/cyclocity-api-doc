@@ -95,7 +95,7 @@ Bloot-Error-Code: auth.error.token.expiredRefreshToken
 
 -> l'app refait alors un `POST /auth/environments/PRD/client_tokens`.
 
-**L'app Android 3.6.1** (📱, `pg/b`, `wg/g`, `og/c`) envoie ces deux `POST` en `Content-Type: application/json; charset=UTF-8` (son convertisseur Jackson), avec `Accept-Language` et son User-Agent mais sans `Taknv1` ([§ 4.5](conventions.md#45-en-têtes-posés-par-lapp-android-361)). Elle relit le token à chaque requête et ne le renouvelle qu'une fois son `exp` passé, sans marge. Elle passe alors par `access_tokens` si elle a un refresh token, par `client_tokens` sinon ; mais elle n'enregistre jamais le refresh token reçu (la même préférence est écrite deux fois, `ah/a.c()`), si bien qu'en pratique elle refait `client_tokens` à chaque expiration.
+**L'app Android 3.6.1** (📱) envoie ces deux `POST` en `Content-Type: application/json; charset=UTF-8` (son convertisseur Jackson), avec `Accept-Language` et son User-Agent mais sans `Taknv1` ([§ 4.5](conventions.md#45-en-têtes-posés-par-lapp-android-361)). Elle relit le token à chaque requête et ne le renouvelle qu'une fois son `exp` passé, sans marge. Elle passe alors par `access_tokens` si elle a un refresh token, par `client_tokens` sinon ; mais elle n'enregistre jamais le refresh token reçu (la même préférence est écrite deux fois), si bien qu'en pratique elle refait `client_tokens` à chaque expiration.
 
 ## 3.2 Utilisateur : Keycloak (OpenID Connect + PKCE)
 
@@ -234,7 +234,7 @@ GET /realms/vls-default/protocol/openid-connect/logout
 
 Le schéma custom `cyclocity-kc://` est intercepté par l'app ; la 3.6.1 raccourcit la valeur en `post_logout_redirect_uri=cyclocity-kc://openid_connect_logout` (les deux formes sont acceptées, `302` vers la valeur envoyée). Un logout par `POST .../logout` avec `refresh_token` fonctionne aussi mais **ne libère pas toujours l'association device**, d'où l'erreur « déjà en cours d'utilisation » à la reconnexion : utilisez `id_token_hint`.
 
-**L'app Android 3.6.1** (📱, lue le 23/10/2026 : `pg/o`, bibliothèque AppAuth, `res/values/strings.xml`) passe tout le parcours dans un Custom Tab du navigateur, sans formulaire natif ni WebView. Ses requêtes :
+**L'app Android 3.6.1** (📱, lue le 23/10/2026 : bibliothèque AppAuth, `res/values/strings.xml`) passe tout le parcours dans un Custom Tab du navigateur, sans formulaire natif ni WebView. Ses requêtes :
 
 | Étape        | Requête de l'app Android 3.6.1                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

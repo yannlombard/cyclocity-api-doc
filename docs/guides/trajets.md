@@ -29,18 +29,18 @@ Content-Type: application/vnd.trip.v6+json
 
 -> `200 { "transactionState": "OK" }`. `{subscriptionId}` = `id` d'un abonnement courant non verrouillé (`?isLocked=0&periods=CURRENT&type=ST|LT`). Si aucun abonnement valide, l'app propose l'offre `default.short.term.offer.id` (75171).
 
-Les en-têtes ci-dessus sont ceux de l'app Android 3.6.1 (`ug/s`, lue le 23/10/2026) : le seul `Content-Type: application/vnd.trip.v6+json`, **sans `Accept`**, les champs dans l'ordre du constructeur `ReleaseBikeRequest`. La 3.3.10 (`tg/s`) envoyait le même corps en `Content-Type: application/vnd.trip.v5+json`, et la capture iOS de la session 8 y ajoutait `Accept: application/vnd.trip.v5+json` : le serveur accepte les trois. La réponse ne porte que `transactionState`, seul champ de `ReleaseBikeResponse`. Les trois nombres sont des `Integer` nullables : `standNumber` est absent pour un vélo de station virtuelle ([§ 5.2](stations-velos.md)), ce qui n'arrive pas à Lyon.
+Les en-têtes ci-dessus sont ceux de l'app Android 3.6.1 (lue le 23/10/2026) : le seul `Content-Type: application/vnd.trip.v6+json`, **sans `Accept`**, les champs dans l'ordre du constructeur `ReleaseBikeRequest`. La 3.3.10 envoyait le même corps en `Content-Type: application/vnd.trip.v5+json`, et la capture iOS de la session 8 y ajoutait `Accept: application/vnd.trip.v5+json` : le serveur accepte les trois. La réponse ne porte que `transactionState`, seul champ de `ReleaseBikeResponse`. Les trois nombres sont des `Integer` nullables : `standNumber` est absent pour un vélo de station virtuelle ([§ 5.2](stations-velos.md)), ce qui n'arrive pas à Lyon.
 
 **La requête ne porte aucune position.** Le serveur ne peut donc pas vérifier que l'utilisateur se tient devant la borne : seul le client l'empêche de libérer un vélo à distance, qu'un autre pourrait emporter sur son compte.
 
-**Ce que fait l'app Android avant le `POST`** (use case `il/g$a`, lu dans l'APK 3.3.10, jamais capturé tel quel) :
+**Ce que fait l'app Android avant le `POST`** (lu dans l'APK 3.3.10, jamais capturé tel quel) :
 
 1. Trois contrôles locaux : l'utilisateur est connecté, le compte n'est pas verrouillé (`isLocked` de `GET /accounts/{id}`), le moyen de paiement est valide (`paymentValid` de `GET /accounts/{id}/payment`, [§ 5.7](paiement.md)). Sinon, une boîte de dialogue dédiée et aucun appel.
 2. Sauf si la feature `geolocation.check.disabled` vaut `true` : une position fraîche (GPS coupé : l'app ouvre les réglages ; permission refusée : « Vous devez être géolocalisé afin de pouvoir libérer un vélo. »). La distance à la station — position de `GET /stations/{n}`, à défaut celle de l'open data — ne doit pas dépasser `bike.release.distance` (200 m), sinon : « Vous y êtes presque ! Approchez-vous à moins de 200m d'une station pour pouvoir libérer un vélo. »
 3. `GET /accounts/{id}/subscriptions?periods=CURRENT&typeList=ST&typeList=LT&isLocked=false` (`vnd.subscription.v6`, **une seule requête**, là où l'écran station en envoie deux avec `type=`, [§ 7.2](../app-officielle.md#72-écran-station-avant-déverrouillage)), puis `GET /offers`. L'app garde les abonnements non `locked` qui ont au moins une période. Aucun : l'offre `default.short.term.offer.id`, ou à défaut l'écran des offres. Un seul : il est pris. Plusieurs : l'utilisateur choisit.
 4. Le `POST`, avec `typeFrom: SMARTPHONE`.
 
-**Ce qu'elle affiche après** (`StationActivity`, `kq/j`). Sur `OK` : « Votre vélo vous attend au point d'attache n° 12 ! » et « Pour le retirer, appuyez sur le bouton situé sur le point d'attache. », avec un compte à rebours de 60 s qui ramène à la carte. L'écran ne polle rien lui-même : `trips/ongoing` est relu par le polling général. Sur tout autre `transactionState` (`res/values-fr/strings.xml`) :
+**Ce qu'elle affiche après**. Sur `OK` : « Votre vélo vous attend au point d'attache n° 12 ! » et « Pour le retirer, appuyez sur le bouton situé sur le point d'attache. », avec un compte à rebours de 60 s qui ramène à la carte. L'écran ne polle rien lui-même : `trips/ongoing` est relu par le polling général. Sur tout autre `transactionState` (`res/values-fr/strings.xml`) :
 
 | `transactionState` | Message                                                              |
 | ------------------ | -------------------------------------------------------------------- |
@@ -50,7 +50,7 @@ Les en-têtes ci-dessus sont ceux de l'app Android 3.6.1 (`ug/s`, lue le 23/10/2
 | `NOT_CONNECTED`    | « Aucun vélo n'est connecté à la borne… »                            |
 | tout autre état    | « La libération du vélo a échoué pour une raison inconnue… »         |
 
-**Refus métier** : le corps d'erreur standard ([§ 4.2](../conventions.md#42-erreurs-et-dépannage)) porte un `code` que l'app traduit (`ci/g`, tag `ApiErrorCodes`). Un seul a été capturé (`trips.exception.invalid.customer.credit`, `403`, ci-dessous) : le statut HTTP des autres n'est pas connu.
+**Refus métier** : le corps d'erreur standard ([§ 4.2](../conventions.md#42-erreurs-et-dépannage)) porte un `code` que l'app traduit (tag `ApiErrorCodes`). Un seul a été capturé (`trips.exception.invalid.customer.credit`, `403`, ci-dessous) : le statut HTTP des autres n'est pas connu.
 
 | `code`                                            | Message de l'app                                                |
 | ------------------------------------------------- | --------------------------------------------------------------- |
@@ -135,7 +135,7 @@ Après le `200`, la borne libère le vélo quelques secondes ; si le vélo n'est
 
 `duration` en **minutes arrondies au supérieur** ; `bikeType` `0` = mécanique, `1` = électrique ; `price`/`discount` en centimes ; `token` = code du trajet ; `origin: 4` = smartphone (valeur constante observée) ; `isRated` pilote l'invitation à noter le vélo (règle rewards `RATE_BIKE`). Statuts de trajet connus (VLSKit) : `REQUESTED, STARTED, FINISHED, REJECTED, TIMEOUT, PAUSED, AUTO_FINISHED, ERROR, WARNING, REVERSED` (`GET /trips?status=` filtre) ; champs supplémentaires possibles : `startStationName`, `endStationName`, `elecTripsNb`, `overchargeMaxTrips`, `overchargeAmount`. `transactionState` du déverrouillage : `NOT_CONNECTED, UNKNOW, UNSTARTED, RUNNING, OK, NOK, ABORT, TIME_OUT` ; `typeFrom` : `UNKNOWN, STATION_WITH_CREDENTIALS, STATION_WITH_BADGE, WEB, SYSTEM, SMARTPHONE, CARD`.
 
-**Version `v6` du media-type** : depuis l'app 3.6.1 (sept. 2026, iOS et Android : `ug/s`), `GET /trips` et `GET /trips/ongoing` sont demandés avec `Accept: application/vnd.trip.v6+json`, et le serveur répond dans ce type. La session 13 n'a capturé que des listes vides (`[]`). Vérifié live le 15/09/2026 sur un compte sans trajet : les deux `Accept` répondent `200` avec le type demandé en écho. Le 15/10/2026, sur un compte qui avait des trajets, `GET /trips` a rendu la même réponse, au champ près, en `v5` et en `v6` : aucune différence de shape n'est connue à ce jour. Le filtre `status` est répétable : l'app liste l'historique avec `?status=FINISHED&status=ERROR&status=REVERSED`. Les trajets facturés se relisent aussi, avec leur détail (noms de stations, surcoût électrique), dans `GET /sales?infoType=TRIP` ([§ 5.7](paiement.md)), et y restent quand `GET /trips` les a dépouillés ou perdus (ci-dessous).
+**Version `v6` du media-type** : depuis l'app 3.6.1 (sept. 2026, iOS et Android), `GET /trips` et `GET /trips/ongoing` sont demandés avec `Accept: application/vnd.trip.v6+json`, et le serveur répond dans ce type. La session 13 n'a capturé que des listes vides (`[]`). Vérifié live le 15/09/2026 sur un compte sans trajet : les deux `Accept` répondent `200` avec le type demandé en écho. Le 15/10/2026, sur un compte qui avait des trajets, `GET /trips` a rendu la même réponse, au champ près, en `v5` et en `v6` : aucune différence de shape n'est connue à ce jour. Le filtre `status` est répétable : l'app liste l'historique avec `?status=FINISHED&status=ERROR&status=REVERSED`. Les trajets facturés se relisent aussi, avec leur détail (noms de stations, surcoût électrique), dans `GET /sales?infoType=TRIP` ([§ 5.7](paiement.md)), et y restent quand `GET /trips` les a dépouillés ou perdus (ci-dessous).
 
 **L'historique de `GET /trips` se dégrade bien avant les seuils de la configuration.** Le contrat annonce une anonymisation à 180 jours et une purge à 780 (`anonymization.threshold` et `purge.all.trips.threshold`, [§ 9](../configuration-lyon.md)). Un relevé live du 15/10/2026, sur un compte abonné aux seuls tickets « 1 trajet », montre les deux étapes bien plus tôt :
 
@@ -156,7 +156,7 @@ Content-Type: application/vnd.trip.v6+json
 { "bikeId": 20449, "recommended": false, "contract": "lyon", "rating": 30 }
 ```
 
--> `200`, le même objet en écho. C'est le corps de l'app Android 3.6.1 (📱, modèle `Rate` de `ug/c`, lu le 23/10/2026) : `Content-Type: application/vnd.trip.v6+json` seul, sans `Accept`.
+-> `200`, le même objet en écho. C'est le corps de l'app Android 3.6.1 (📱, modèle `Rate`, lu le 23/10/2026) : `Content-Type: application/vnd.trip.v6+json` seul, sans `Accept`.
 
 | Champ         | Type             | Sens                                                                                                                                                                                                   |
 | ------------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -186,7 +186,7 @@ Et pour 99,3 % des vélos notés, `lastRatingDateTime` est postérieur à `lastC
 - une dégradation se lit entre deux relevés du même vélo, à contrôle inchangé : `(value₂ × count₂ − value₁ × count₁) / (count₂ − count₁)` est la moyenne des votes arrivés entre les deux ; comparer les `value` successives ne suffit pas, les votes récents y sont dilués ;
 - `value` est arrondi à deux décimales : au-delà de quelques centaines d'avis, l'erreur (± 0,005 × `count` sur la somme) brouille un vote isolé. Et 10 à 30 % des sommes `value × count` ne tombent pas sur un multiple de 10 : d'autres valeurs de vote que 100, 60 et 30 existent peut-être.
 
-**« Je déconseille » fait deux appels, dans cet ordre** (📱 3.6.1, `TripDefectsFragment`, `uq/w`, `uq/g`) :
+**« Je déconseille » fait deux appels, dans cet ordre** (📱 3.6.1) :
 
 1. l'écran des motifs fait choisir un **groupe** (« Frein »), puis un **motif** de ce groupe (« Freine mal »), avec un commentaire — exigé quand le motif porte `isCommentMandatory` — et la demande de retrait du vélo ; Valider lance le process `CREATE_BIKE_DEFECT` ([§ 6.4](process.md#64-signaler-un-défaut-de-vélo--create_bike_defect-)) avec l'`id` du motif ;
 2. seulement si ce process réussit, il se ferme en rendant le `rating` du motif, et l'écran de fin de trajet envoie `/rate` avec `recommended: false` et ce `rating`.

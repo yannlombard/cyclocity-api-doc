@@ -86,7 +86,7 @@ paths:
       description: |
         Le couple `code`/`key` est une constante des clients officiels (non liée à un compte). Celui du site
         web est public (dans le bundle Angular) : `vls.web.lyon:PRD`. Le token dure 2 h ; le `refreshToken`
-        permet de le renouveler via `POST /auth/access_tokens`. L'app Android 3.6.1 (`pg/b`) l'envoie en
+        permet de le renouveler via `POST /auth/access_tokens`. L'app Android 3.6.1 l'envoie en
         `application/json; charset=UTF-8` et ne le redemande qu'à l'expiration du token.
       security: []
       x-status: observed
@@ -234,7 +234,7 @@ paths:
       operationId: listSponsoring
       summary: Bannières / splash screen
       description: |-
-        L'app Android 3.6.1 (`qi/l`) envoie `?platform=MOBILE&type=WELCOME_IMAGE&active=true`, dans cet ordre, sans `Accept`.
+        L'app Android 3.6.1 envoie `?platform=MOBILE&type=WELCOME_IMAGE&active=true`, dans cet ordre, sans `Accept`.
 
         Sans filtre : tout l'historique, 55 entrées. `platform` : `WEB` ou `MOBILE` ; `type` : `BANNER` ou `WELCOME_IMAGE`.
       x-status: observed
@@ -665,11 +665,11 @@ paths:
       description: |-
         Réponses en texte brut, `language: "fr"` seulement ; 35 questions sur Lyon au 16/09/2026 (`RIDE` 10, `ABO` 20, `PAY` 5, `REWARDS` 0). Rendue par le site (page tutoriels et espace client) ; aucune session Charles ne montre un client appeler cet endpoint, et le menu « Besoin d'aide » de l'app ne l'affiche pas.
 
-        L'app Android 3.6.1 envoie `{"topicId":null,"language":"fr","code":"RIDE"}` sans `Accept`, `code` parmi `PAY`, `ABO`, `RIDE`, `VLS`, `PARKING` selon l'écran (`ug/i`, `zg/h`).
+        L'app Android 3.6.1 envoie `{"topicId":null,"language":"fr","code":"RIDE"}` sans `Accept`, `code` parmi `PAY`, `ABO`, `RIDE`, `VLS`, `PARKING` selon l'écran.
       x-status: observed
       requestBody:
         required: true
-        description: "Corps `FaqsCriterias` de l'app Android 3.6.1 (`ug/i`) : `topicId` part à `null`, en `application/json; charset=UTF-8`, sans `Accept`."
+        description: "Corps `FaqsCriterias` de l'app Android 3.6.1 : `topicId` part à `null`, en `application/json; charset=UTF-8`, sans `Accept`."
         content:
           application/json:
             schema:
@@ -1250,7 +1250,7 @@ paths:
       operationId: listDefectTypeGroups
       summary: 'Motifs de « Je déconseille » par groupe (app Android 3.6.1, `Accept: application/vnd.defect-type-group.v1+json`)'
       description: |-
-        La route de l'app Android 3.6.1 (`qi/b`), à la place de `/defect-types` : un groupe (« Frein ») puis un
+        La route de l'app Android 3.6.1, à la place de `/defect-types` : un groupe (« Frein ») puis un
         motif (« Freine mal »). L'`id` du motif part dans le process `CREATE_BIKE_DEFECT` (`bikeDefectTypeId`),
         son `rating` (30 ou 60 à Lyon) dans `POST .../trips/{tripId}/rate`. **Refusé au client token web**
         (`403 role.not.allowed`) ; lu avec celui de l'app Android le 23/10/2026 : 9 groupes, 26 motifs.
@@ -1766,7 +1766,7 @@ paths:
       tags: [Open data (GBFS)]
       operationId: gbfsV3File
       summary: Fichier GBFS 3.0 (`station_status` TTL 5 s, `station_information` 300 s, autres 3600 s)
-      description: Répond sans authentification ; l'app Android 3.6.1 (`ug/j`) l'appelle quand même avec `Taknv1`. `station_status` est produit à chaque lecture et compressé à la demande (7,7 Ko en gzip) ; c'est le compteur le plus à jour (doc § 5.2). Soumis à la limite de débit commune (`429`, doc § 4.6).
+      description: Répond sans authentification ; l'app Android 3.6.1 l'appelle quand même avec `Taknv1`. `station_status` est produit à chaque lecture et compressé à la demande (7,7 Ko en gzip) ; c'est le compteur le plus à jour (doc § 5.2). Soumis à la limite de débit commune (`429`, doc § 4.6).
       security: [{}, { Taknv1: [] }]
       x-status: live
       responses:
@@ -1864,8 +1864,8 @@ paths:
       operationId: patchAccount
       summary: Modifier le profil (corps partiel)
       description: |
-        L'app Android 3.6.1 n'envoie que `Content-Type: application/vnd.account.v4+json`, sans `Accept` (`ug/a.c`, `ug/a.h`).
-        Sert aussi à compléter le profil d'un compte neuf (`CompleteAccountActivity` de l'app Android) :
+        L'app Android 3.6.1 n'envoie que `Content-Type: application/vnd.account.v4+json`, sans `Accept`.
+        Sert aussi à compléter le profil d'un compte neuf :
         `sex`, `firstName`, `lastName`, `birthDate`, `phoneNumber`, plus `personalIdentifier` si le contrat
         porte la feature `account.personal.identifier.type` (absente à Lyon). Ces cinq champs suffisent à
         porter `completion` à 1.0, sans adresse (vérifié sur un compte de test le 2026-10-02).
@@ -1968,7 +1968,7 @@ paths:
       operationId: getAccountCgau
       summary: État d'acceptation des CGU
       description: |-
-        `vlsCgauValidated`, `vldCgauValidated`, `parkingCgauValidated`. L'app Android 3.6.1 envoie `Accept: application/vnd.account.v4+json` (`ug/a.g`).
+        `vlsCgauValidated`, `vldCgauValidated`, `parkingCgauValidated`. L'app Android 3.6.1 envoie `Accept: application/vnd.account.v4+json`.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: observed
       responses:
@@ -2233,7 +2233,7 @@ paths:
       operationId: addStationBookmark
       summary: Ajouter une station favorite
       description: |-
-        L'app Android 3.6.1 écrit le chemin avec un slash final, `/stationbookmarks/{stationNumber}/` (`qi/m`).
+        L'app Android 3.6.1 écrit le chemin avec un slash final, `/stationbookmarks/{stationNumber}/`.
 
         `200` avec le numéro de la station, `2002` par exemple.
       security: [{ Taknv1: [], Identity: [] }]
@@ -2286,8 +2286,8 @@ paths:
       operationId: createBooking
       summary: Réserver un vélo (15 min, 10 points de fidélité)
       description: |
-        Lu dans le binaire Android 3.3.10 (`tg/d`, `CreateBooking`, `il/a$a`), relu identique dans la
-        3.6.1 (`ug/d`, `cl/a`) ; refus observés, réponse de succès jamais relevée telle quelle. L'appel
+        Lu dans le binaire Android 3.3.10 (`CreateBooking`), relu identique dans la
+        3.6.1 ; refus observés, réponse de succès jamais relevée telle quelle. L'appel
         coûte des points et retire le vélo aux autres usagers pendant la durée de la feature
         `bike.booking.duration` (900 s à Lyon). Aucun en-tête déclaré : le corps part en
         `application/json; charset=UTF-8` (Jackson), sans `Accept`. Avant l'appel, l'app vérifie le solde
@@ -2326,7 +2326,7 @@ paths:
       summary: Téléverser un justificatif
       description: |-
         Appelé par le site dès qu'un fichier est choisi à l'étape « Justificatifs », avant l'achat, et
-        par l'app Android 3.6.1 (`qi/d.c`). Le `documentId` rendu part ensuite dans le process de
+        par l'app Android 3.6.1. Le `documentId` rendu part ensuite dans le process de
         souscription : `proofs: [{ type: <typeReference>, documentId: "<[Format:java.util.UUID]>…" }]`
         (doc § 4.4 et § 6.2). Non exercé : relu dans le bundle du site et dans l'APK le 28/10/2026.
 
@@ -2369,7 +2369,7 @@ paths:
       operationId: deleteDocuments
       summary: Retirer des justificatifs téléversés
       description: |-
-        Le site l'appelle quand on retire un fichier avant l'achat ; l'app Android 3.6.1 aussi (`qi/d.b`).
+        Le site l'appelle quand on retire un fichier avant l'achat ; l'app Android 3.6.1 aussi.
 
         Corps `{ "documentIds": ["…"] }`, `Content-Type: application/vnd.document.v3+json`.
       security: [{ Taknv1: [], Identity: [] }]
@@ -2417,7 +2417,7 @@ paths:
       summary: Écrire au service client (« J'ai besoin d'aide »), pièces jointes comprises
       description: |-
         Ouvert depuis un abonnement, un paiement ou un trajet, sur le site comme dans l'app Android 3.6.1
-        (`qi/e.a`, `Accept: multipart/form-data`). C'est aussi la voie pour envoyer un justificatif après
+        (`Accept: multipart/form-data`). C'est aussi la voie pour envoyer un justificatif après
         l'achat. Non exercé : relu dans le bundle du site et dans l'APK le 28/10/2026.
 
         Multipart : `complaintType` (`SUBSCRIPTION`, `PAYMENT`, `TRIP`, `PARKING`), `message`, une part `attachments` par fichier, et selon l'écran `subscriptionId`, `tripId`, `transactionId`, `date`, `amount`, `status` (l'app ajoute `parkingId`, `parkingNumber`, `parkingName`).
@@ -2588,7 +2588,7 @@ paths:
         L'app le rappelle à chaque changement de date de début. Le débit intervient dans le process
         `SHORT_TERM_SUBSCRIPTION_V2` (§ 6.1). L'app iOS y joint `Identity` ; l'app Android 3.6.1 non (pas de
         segment `accounts` dans le chemin), avec le corps `OfferSupplements` entier, `null` compris, en
-        `application/json; charset=UTF-8` et sans `Accept` (`ul/b`, `fl/a`).
+        `application/json; charset=UTF-8` et sans `Accept`.
 
         Parcours complet : § 6.1.
       security: [{ Taknv1: [] }, { Taknv1: [], Identity: [] }]
@@ -2711,7 +2711,7 @@ paths:
       tags: [Offres et badges]
       operationId: listOfferGroups
       summary: Groupes d'offres (rubriques)
-      description: L'app Android 3.6.1 l'appelle sans `Accept` (`ug/k.l`) ; la capture iOS envoie `application/vnd.offer.v2+json`.
+      description: L'app Android 3.6.1 l'appelle sans `Accept` ; la capture iOS envoie `application/vnd.offer.v2+json`.
       x-status: observed
       parameters:
         - { name: platform, in: query, schema: { type: string, enum: [MOBILE, WEB] } }
@@ -2906,7 +2906,7 @@ paths:
       operationId: cardAction
       summary: Activer / associer une carte partenaire (CardAction)
       description: |-
-        Route de `model/cards/CardAction` lue dans l'APK Android 3.6.1 (sans appelant : code mort côté
+        Route lue dans l'APK Android 3.6.1 (sans appelant : code mort côté
         app), confirmée en direct par son en-tête `Allow: DELETE, POST, OPTIONS` (un `GET` renvoie `405`).
         Seul `application/vnd.card.v3+json` est accepté (`v1`, `v2`, `cards.v3` → `415`).
         Testé le 29/10/2026 avec un faux numéro : **couple client mobile → `403 role.not.allowed`**
@@ -2975,7 +2975,7 @@ paths:
       tags: [Abonnements]
       operationId: listSubscriptions
       summary: Liste des abonnements
-      description: "**Sans `periods`, seuls les abonnements courants sont renvoyés** (`[]` si aucun). Pour trouver l'abonnement utilisable pour déverrouiller, l'app iOS envoie `?isLocked=0&periods=CURRENT&type=ST` puis `type=LT` ; l'app Android 3.6.1 une seule requête, `?periods=CURRENT&typeList=ST&typeList=LT&isLocked=false` (`ug/r.c`), dont elle écarte ensuite les abonnements `locked` et ceux sans période."
+      description: "**Sans `periods`, seuls les abonnements courants sont renvoyés** (`[]` si aucun). Pour trouver l'abonnement utilisable pour déverrouiller, l'app iOS envoie `?isLocked=0&periods=CURRENT&type=ST` puis `type=LT` ; l'app Android 3.6.1 une seule requête, `?periods=CURRENT&typeList=ST&typeList=LT&isLocked=false`, dont elle écarte ensuite les abonnements `locked` et ceux sans période."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: observed
       parameters:
@@ -3114,7 +3114,7 @@ paths:
       tags: [Abonnements]
       operationId: getPeriodReceipt
       summary: Reçu PDF d'une période (sans corps)
-      description: "Avec `Accept: application/json` -> document base64 ; sans `Accept`, le PDF brut est renvoyé. L'app Android 3.6.1 (`ug/n`) envoie le `POST` sans corps ni `Content-Type`, avec `Accept: application/json`."
+      description: "Avec `Accept: application/json` -> document base64 ; sans `Accept`, le PDF brut est renvoyé. L'app Android 3.6.1 envoie le `POST` sans corps ni `Content-Type`, avec `Accept: application/json`."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: live
       responses:
@@ -3409,7 +3409,7 @@ paths:
       tags: [Trajets et statistiques]
       operationId: getOngoingTrips
       summary: Trajet en cours (`[]` sinon)
-      description: 'Les apps 3.6.1 (sept. 2026, iOS et Android `ug/s.e`) demandent `application/vnd.trip.v6+json`. Les deux `Accept` répondent `200` (vérifié live le 15/09/2026) ; le 15/10/2026, `GET /trips` a rendu la même réponse en v5 et en v6.'
+      description: 'Les apps 3.6.1 (sept. 2026, iOS et Android) demandent `application/vnd.trip.v6+json`. Les deux `Accept` répondent `200` (vérifié live le 15/09/2026) ; le 15/10/2026, `GET /trips` a rendu la même réponse en v5 et en v6.'
       security: [{ Taknv1: [], Identity: [] }]
       x-status: live
       responses:
@@ -3498,7 +3498,7 @@ paths:
         3 heures après la fin du trajet.
 
         Route non exercée en capture : méthode, media-type et forme du corps viennent des interfaces Retrofit
-        de l'app Android officielle 3.6.1 (`ug/c`, modèle `Rate`) : `Content-Type: application/vnd.trip.v6+json`
+        de l'app Android officielle 3.6.1 (modèle `Rate`) : `Content-Type: application/vnd.trip.v6+json`
         seul, sans `Accept`. La 3.3.10 envoyait `cdrCode` (le `code` d'un `GET /defect-types`) en `trip.v5`.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: decompiled
@@ -3933,7 +3933,7 @@ paths:
       tags: [Paiement]
       operationId: listSales
       summary: Lignes de vente, avec le trajet facturé si `infoType=TRIP`
-      description: "L'app 3.6.1 envoie `Content-Type: application/vnd.sale.v1+json` avec `Accept: */*` ; la réponse est en `application/vnd.sale.v1+json` (le même type en `Accept` fonctionne aussi, vérifié live le 15/09/2026). Les trois requêtes observées sont les trois écrans de son menu « Besoin d'aide » (session 13), pas l'historique des trajets, qui se lit par `GET /trips` : `?direction=DEBIT&infoType=TRIP&natures=CONSUMPTION&status=PAID` = « j'ai besoin d'un justificatif de paiement » ; `?infoType=TRIP&natures=CONSUMPTION&saleDateAfter={now - 6 mois}&status=PAID&status=TO_INVOICE&status=TO_CONTROL` = « je ne suis pas d'accord avec le montant », d'où la fenêtre de six mois et les trois `status` ; `?infoType=PERIOD&natures=SUBSCRIPTION&status=PAID` = « justificatif d'abonnement », dont les `periodId` alimentent `GET /periods`. L'app Android 3.6.1 (`qi/f.b`) envoie les mêmes filtres dans l'ordre de son interface, celui des paramètres ci-dessous : `infoType`, `natures`, `saleDateAfter`, `status`, `direction`. Relevé live du 15/10/2026 : avec `infoType=TRIP&natures=CONSUMPTION`, la vente garde le trajet en entier (31 champs, stations et vélo compris), y compris quand `GET /trips` l'a anonymisé ou ne le rend plus ; seuls les trajets payants ont une vente. `saleAdditionnalInfo.additionalInfos.id` = `id` du trajet ; `subscriptionId` d'un trajet = celui de la vente `SUBSCRIPTION` d'achat du ticket (`infoType=PERIOD`, qui rend aussi les tickets « 1 trajet »)."
+      description: "L'app 3.6.1 envoie `Content-Type: application/vnd.sale.v1+json` avec `Accept: */*` ; la réponse est en `application/vnd.sale.v1+json` (le même type en `Accept` fonctionne aussi, vérifié live le 15/09/2026). Les trois requêtes observées sont les trois écrans de son menu « Besoin d'aide » (session 13), pas l'historique des trajets, qui se lit par `GET /trips` : `?direction=DEBIT&infoType=TRIP&natures=CONSUMPTION&status=PAID` = « j'ai besoin d'un justificatif de paiement » ; `?infoType=TRIP&natures=CONSUMPTION&saleDateAfter={now - 6 mois}&status=PAID&status=TO_INVOICE&status=TO_CONTROL` = « je ne suis pas d'accord avec le montant », d'où la fenêtre de six mois et les trois `status` ; `?infoType=PERIOD&natures=SUBSCRIPTION&status=PAID` = « justificatif d'abonnement », dont les `periodId` alimentent `GET /periods`. L'app Android 3.6.1 envoie les mêmes filtres dans l'ordre de son interface, celui des paramètres ci-dessous : `infoType`, `natures`, `saleDateAfter`, `status`, `direction`. Relevé live du 15/10/2026 : avec `infoType=TRIP&natures=CONSUMPTION`, la vente garde le trajet en entier (31 champs, stations et vélo compris), y compris quand `GET /trips` l'a anonymisé ou ne le rend plus ; seuls les trajets payants ont une vente. `saleAdditionnalInfo.additionalInfos.id` = `id` du trajet ; `subscriptionId` d'un trajet = celui de la vente `SUBSCRIPTION` d'achat du ticket (`infoType=PERIOD`, qui rend aussi les tickets « 1 trajet »)."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: live
       parameters:
@@ -4149,7 +4149,7 @@ paths:
       tags: [Paiement]
       operationId: createCheckout
       summary: Ouvrir une page de paiement hébergée Worldline (enregistrement / changement de CB, 3-DS)
-      description: "L'utilisateur saisit sa carte sur `redirectUrl` puis revient sur `returnUrl` ; le front confirme ensuite via un process `REGISTER_PAYMENT_METHOD` (`checkoutId`). L'app Android 3.6.1 (`qi/i`) n'envoie que le `Content-Type`, sans `Accept`, avec `{ paymentMethods: [CB], returnUrl }`. Vérifié le 24/10/2026 : Worldline revient sur `returnUrl` avec les mêmes paramètres (`RETURNMAC`, `hostedCheckoutId`) que la page ait été validée ou annulée ; seul `REGISTER_PAYMENT_METHOD` les distingue (`inError` avec `pay.exception.checkout.payment-infos.not.found` après une annulation). Vérifié le 28/10/2026 : une carte refusée par la page (« Le paiement est refusé », boutons « Réessayer » et « Annuler ») revient aussi sur `returnUrl` après « Annuler », et `REGISTER_PAYMENT_METHOD` répond `inError` avec `error.code` `throwExceptionAction.general.exception` (état `paymentInfoGot`), sans `message`. Montant affiché par la page et par le 3-DS : 0,00 €."
+      description: "L'utilisateur saisit sa carte sur `redirectUrl` puis revient sur `returnUrl` ; le front confirme ensuite via un process `REGISTER_PAYMENT_METHOD` (`checkoutId`). L'app Android 3.6.1 n'envoie que le `Content-Type`, sans `Accept`, avec `{ paymentMethods: [CB], returnUrl }`. Vérifié le 24/10/2026 : Worldline revient sur `returnUrl` avec les mêmes paramètres (`RETURNMAC`, `hostedCheckoutId`) que la page ait été validée ou annulée ; seul `REGISTER_PAYMENT_METHOD` les distingue (`inError` avec `pay.exception.checkout.payment-infos.not.found` après une annulation). Vérifié le 28/10/2026 : une carte refusée par la page (« Le paiement est refusé », boutons « Réessayer » et « Annuler ») revient aussi sur `returnUrl` après « Annuler », et `REGISTER_PAYMENT_METHOD` répond `inError` avec `error.code` `throwExceptionAction.general.exception` (état `paymentInfoGot`), sans `message`. Montant affiché par la page et par le 3-DS : 0,00 €."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: observed
       requestBody:
@@ -4293,7 +4293,7 @@ paths:
       operationId: consumeRewardsPromoCode
       summary: Échanger des points contre un ticket « Inviter un ami »
       description: |
-        Lu dans le binaire Android 3.3.10 (`qi/j.b()`, écran `reward/invite`, use case `sk/a`), jamais
+        Lu dans le binaire Android 3.3.10 (écran `reward/invite`), jamais
         exercé : l'appel débite les points. `POST` sans corps, `Accept: application/vnd.rewards.v5+json`.
         Le prix est le `reward` de l'entrée `PROMOCODE` de `GET /rewards/configurations` (50) ; l'app
         masque l'écran si cette entrée est désactivée et grise le bouton quand le solde ne suffit pas.
@@ -4425,7 +4425,7 @@ paths:
         `bikeDefectTypeId` est l'`id` d'un motif de `GET .../defect-type-groups` (3.6.1 ; d'un type de
         `GET .../defect-types` en 3.3.10), `bikeDefectDeclaredBlocked` demande que le vélo ne soit plus
         proposé, `bikeDefectComment` est absent quand il est vide. Lu dans le binaire Android, jamais exercé.
-        L'app Android 3.6.1 (`ug/m`, `pg/q`, `Process$a`) n'envoie que le `Content-Type`, sans `Accept` ;
+        L'app Android 3.6.1 n'envoie que le `Content-Type`, sans `Accept` ;
         elle écarte des `parameters` les chaînes vides et les `null`, garde `supplements: []` et `proofs: []`,
         ajoute `platform: MOBILE` (sauf à `REGISTER_PAYMENT_METHOD`) et, aux souscriptions,
         `tacitResubscription`, `address`, `city`, `zipcode`, sans `orderCard`. `REGISTER_PAYMENT_METHOD` y porte
@@ -4518,7 +4518,7 @@ paths:
               changementSupport:
                 summary: CHANGE_BADGE (changer de support ou remplacer une carte perdue ; lu dans l'APK, jamais exercé)
                 description: >-
-                  Paramètres de `fl/a.h` dans l'app Android 3.6.1. `processOrigin: Selfcare` n'est ajouté que depuis l'aide de l'app (carte perdue). Prix = `amountReedit` du badge, débité sur la carte enregistrée s'il dépasse zéro. Une carte partenaire reste en `BADGE_WAITING_ASSOCIATION` jusqu'à son passage à une borne.
+                  Paramètres de l'app Android 3.6.1. `processOrigin: Selfcare` n'est ajouté que depuis l'aide de l'app (carte perdue). Prix = `amountReedit` du badge, débité sur la carte enregistrée s'il dépasse zéro. Une carte partenaire reste en `BADGE_WAITING_ASSOCIATION` jusqu'à son passage à une borne.
                 value:
                   type: CHANGE_BADGE
                   parameters:
@@ -4935,7 +4935,7 @@ components:
     CardAction:
       type: object
       description: >-
-        Corps de `POST`/`DELETE /cards` (modèle `model/cards/CardAction` de l'APK Android 3.6.1, sans appelant côté app ; noms des champs = annotations Jackson). Le couple web (`cards:read`) franchit le contrôle d'accès de `POST`, mais renvoie `404 cards.exception.notfound.card`. Refait le 30/10/2026 avec le corps correct (`cardAction`, `cardType: EXTERNAL`, `offerId: 160`, vrai numéro TCL) → toujours le même `404` : le mur est la **résolution de la carte** (lookup Semitan absent à Lyon — cf. `cards/search` → `502` — et/ou pas de contexte compte sans `Identity`), pas la forme du corps. Succès non observé.
+        Corps de `POST`/`DELETE /cards` (modèle `CardAction` de l'APK Android 3.6.1, sans appelant côté app ; noms des champs = annotations Jackson). Le couple web (`cards:read`) franchit le contrôle d'accès de `POST`, mais renvoie `404 cards.exception.notfound.card`. Refait le 30/10/2026 avec le corps correct (`cardAction`, `cardType: EXTERNAL`, `offerId: 160`, vrai numéro TCL) → toujours le même `404` : le mur est la **résolution de la carte** (lookup Semitan absent à Lyon — cf. `cards/search` → `502` — et/ou pas de contexte compte sans `Identity`), pas la forme du corps. Succès non observé.
       properties:
         cardAction:
           type: string

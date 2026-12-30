@@ -22,7 +22,7 @@ Pour tout ce qui concerne les **stations et disponibilités**, il existe des sou
 - `system_information` : `system_id lyon`, `purchase_url .../fr/offers/groups`, `phone +33130793340`, `feed_contact_email developer@...` (adresse publique JCDecaux, dans le flux GBFS), `terms_url .../fr/documents/cgau/vls`.
 - `vehicle_types` : `mechanical` (`default_reserve_time 900`, `return_constraint any_station`), `electrical` (`max_range_meters 40000`).
 - Doc officielle : [gbfs-usage-fr.md](https://developer.jcdecaux.com/views/doc/gbfs-usage-fr.md) (20 contrats).
-- Le flux répond sans authentification. L'app Android 3.6.1 le lit pourtant par son client principal (`ug/j`, `station_information` et `station_status` en v3) : la requête part avec `Taknv1`, `Accept-Language` et son User-Agent ([§ 4.5](conventions.md#45-en-têtes-posés-par-lapp-android-361)), sans `Accept`.
+- Le flux répond sans authentification. L'app Android 3.6.1 le lit pourtant par son client principal (`station_information` et `station_status` en v3) : la requête part avec `Taknv1`, `Accept-Language` et son User-Agent ([§ 4.5](conventions.md#45-en-têtes-posés-par-lapp-android-361)), sans `Accept`.
 
 ```bash
 curl -s https://api.cyclocity.fr/contracts/lyon/gbfs/v3/station_status.json | jq '.data.stations[0]'   # sans auth

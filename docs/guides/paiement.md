@@ -58,7 +58,7 @@ Le détail ajoute `sales[]` : `{ id, contractCode, accountId, accountEmail, subs
 | `direction`     | `DEBIT` (ou `CREDIT`)                                                                                       |
 | `saleDateAfter` | ISO 8601 local sans zone (`2026-03-15T16:21:45`) ; l'app demande les six derniers mois                      |
 
-L'app Android 3.6.1 (📱, `qi/f.b`, appelée par `oo/l`, `zo/p` et `jp/p`) envoie les trois mêmes requêtes, mais dans l'ordre de son interface Retrofit : `infoType`, `natures`, `saleDateAfter`, `status` répété, puis `direction` (`?infoType=TRIP&natures=CONSUMPTION&status=PAID&direction=DEBIT`). Elle les déclare en `Accept: application/vnd.sale.v1+json`.
+L'app Android 3.6.1 (📱) envoie les trois mêmes requêtes, mais dans l'ordre de son interface Retrofit : `infoType`, `natures`, `saleDateAfter`, `status` répété, puis `direction` (`?infoType=TRIP&natures=CONSUMPTION&status=PAID&direction=DEBIT`). Elle les déclare en `Accept: application/vnd.sale.v1+json`.
 
 **Les trois requêtes de l'app sont les trois écrans de son menu « Besoin d'aide »** ([§ 7.4](../app-officielle.md#74-onglet-profil--abonnements--paiements---besoin-daide-)), et non l'historique des trajets, qui se lit par `GET /trips` ([§ 5.6](trajets.md) ; `/sales` garde pourtant les trajets payants que `/trips` dépouille ou perd, ci-dessous) :
 
@@ -142,7 +142,7 @@ L'app Android 3.6.1 (📱, `qi/f.b`, appelée par `oo/l`, `zo/p` et `jp/p`) envo
 | trajet                | débit de points (`GET /rewards/history`) | `reference` du mouvement `CONSUMPTION` / `REDUCTION` = `id` du trajet ([§ 5.8](recompenses.md)) ; la remise correspondante est la ligne `CONSUMPTION_REDUCTION` de la transaction (ci-dessus)             |
 | trajet                | crédit `RATE_BIKE` de sa notation        | aucun champ : un rapprochement par l'heure seulement ([§ 5.8](recompenses.md))                                                                                                                            |
 
-**Checkout** (`Content-Type/Accept: application/vnd.pay.v1+json` dans la capture iOS ; l'app Android 3.6.1 n'envoie que le `Content-Type`, `qi/i`, avec le corps `{ paymentMethods: ["CB"], returnUrl }`) :
+**Checkout** (`Content-Type/Accept: application/vnd.pay.v1+json` dans la capture iOS ; l'app Android 3.6.1 n'envoie que le `Content-Type`, avec le corps `{ paymentMethods: ["CB"], returnUrl }`) :
 
 ```json
 // mobile

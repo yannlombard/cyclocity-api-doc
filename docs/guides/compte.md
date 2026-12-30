@@ -68,7 +68,7 @@ curl -s "$A/bookings" -H "Authorization: Taknv1 $TAKN" -H "Identity: $IDENTITY"
 
 -> `200` profil complet mis à jour. Longueur max adresse : 38 caractères (feature `max.length.address`).
 
-**Compléter un compte neuf.** Un compte créé par Google ou Apple naît à `completion: 0.4`. L'app Android (`CompleteAccountActivity`, 3.3.10) fait compléter cinq champs par ce même `PATCH` :
+**Compléter un compte neuf.** Un compte créé par Google ou Apple naît à `completion: 0.4`. L'app Android (3.3.10) fait compléter cinq champs par ce même `PATCH` :
 
 ```json
 {

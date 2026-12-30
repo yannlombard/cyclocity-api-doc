@@ -19,7 +19,7 @@ curl -s -X POST "https://api.cyclocity.fr/contracts/lyon/offers/75171/supplement
   -d '{"supplements":[],"promocode":null,"subscriptionStart":"2026-03-01T10:12:00","birthDate":"1990-01-01","paymentMethod":"CB","deliveryType":null,"bikeModelId":null,"renewal":false}'
 ```
 
-**Le corps du devis dans l'app Android 3.6.1** (📱, `ul/b`, `fl/a`, `OfferSupplements`) : sans option choisie, c'est cette route, avec `supplements, promocode, subscriptionStart, birthDate, paymentMethod, deliveryType, bikeModelId, renewal`, les `null` sérialisés. `subscriptionStart` (`yyyy-MM-dd'T'HH:mm:ss`, heure locale) est **toujours** présent : le début choisi pour un ticket, sinon la fin de la période en cours ou maintenant. `birthDate` (`yyyy-MM-dd`) et `paymentMethod` (`CB`) ne sont remplis que pour un compte complet qui a un moyen de paiement ; `renewal` vaut `false` hors renouvellement. Avec des options, l'app passe par `POST /offers/{offerId}/badges/{badgeId}/packages` et un corps `PackageOptions`.
+**Le corps du devis dans l'app Android 3.6.1** (📱, `OfferSupplements`) : sans option choisie, c'est cette route, avec `supplements, promocode, subscriptionStart, birthDate, paymentMethod, deliveryType, bikeModelId, renewal`, les `null` sérialisés. `subscriptionStart` (`yyyy-MM-dd'T'HH:mm:ss`, heure locale) est **toujours** présent : le début choisi pour un ticket, sinon la fin de la période en cours ou maintenant. `birthDate` (`yyyy-MM-dd`) et `paymentMethod` (`CB`) ne sont remplis que pour un compte complet qui a un moyen de paiement ; `renewal` vaut `false` hors renouvellement. Avec des options, l'app passe par `POST /offers/{offerId}/badges/{badgeId}/packages` et un corps `PackageOptions`.
 
 **Groupes d'offres Lyon** (`GET /offerGroups`) :
 

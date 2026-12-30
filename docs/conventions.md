@@ -101,14 +101,14 @@ Exemple réel : `"badgeId": "<[Format : java.lang.Long]>22"`, `"startDate": "<[F
 
 ## 4.5 En-têtes posés par l'app Android 3.6.1
 
-Lu dans l'APK 3.6.1 le 23/10/2026 (📱, `bh/a`, `wg/*`, `yg/a`). Tous les appels à `api.cyclocity.fr` passent par un seul client OkHttp, dont les intercepteurs ajoutent, dans cet ordre :
+Lu dans l'APK 3.6.1 le 23/10/2026 (📱). Tous les appels à `api.cyclocity.fr` passent par un seul client OkHttp, dont les intercepteurs ajoutent, dans cet ordre :
 
-| En-tête           | Valeur                                                                                                                                                                                                                                             | Intercepteur |
-| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| `Accept-Language` | La langue du téléphone si le contrat la connaît, puis celle du contrat, puis `*`, à poids décroissant de 0,1 : `fr, *;q=0.9` pour un téléphone en français, `fr-FR, *;q=0.9` avant le chargement du contrat. Il transforme aussi un `204` en `200` | `wg/a`       |
-| `Authorization`   | `Taknv1 {client token}`, sur **toutes** les routes, GBFS et open data JCDecaux compris                                                                                                                                                             | `wg/g`       |
-| `Identity`        | L'access token Keycloak, **seulement si un segment du chemin vaut `accounts`** (ou si la requête porte un en-tête `ForceIdentityToken`, qu'aucune route ne déclare). Un devis `POST /offers/{o}/…/packages` part donc sans `Identity`              | `wg/b`       |
-| `User-Agent`      | `okhttp/4.9.3 vls.android.lyon:PRD/3.6.1`                                                                                                                                                                                                          | `wg/h`       |
+| En-tête           | Valeur                                                                                                                                                                                                                                             |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Accept-Language` | La langue du téléphone si le contrat la connaît, puis celle du contrat, puis `*`, à poids décroissant de 0,1 : `fr, *;q=0.9` pour un téléphone en français, `fr-FR, *;q=0.9` avant le chargement du contrat. Il transforme aussi un `204` en `200` |
+| `Authorization`   | `Taknv1 {client token}`, sur **toutes** les routes, GBFS et open data JCDecaux compris                                                                                                                                                             |
+| `Identity`        | L'access token Keycloak, **seulement si un segment du chemin vaut `accounts`** (ou si la requête porte un en-tête `ForceIdentityToken`, qu'aucune route ne déclare). Un devis `POST /offers/{o}/…/packages` part donc sans `Identity`              |
+| `User-Agent`      | `okhttp/4.9.3 vls.android.lyon:PRD/3.6.1`                                                                                                                                                                                                          |
 
 Les `POST /auth/...` du client token passent par un second client, avec `Accept-Language` et `User-Agent` seulement. Hors de ces en-têtes, une requête ne porte que ceux que son interface Retrofit déclare ([§ 7.8](app-officielle.md#78-toutes-les-routes-de-lapp-android-361)) : **pas d'`Accept`** quand l'interface n'en déclare pas, et pour un corps sans `Content-Type` déclaré, celui du convertisseur Jackson, `application/json; charset=UTF-8`. Un `Content-Type` déclaré remplace ce dernier ; un `POST` sans `@Body` part avec un corps vide, sans `Content-Type`.
 

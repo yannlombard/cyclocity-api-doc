@@ -33,7 +33,7 @@ Aucun champ de `GET /bikes` ni du modèle de vélo n'entre en jeu. C'est la pré
 | `05`  | `TECHNICAL_ISSUE`   | « Oups, votre vélo ne répond pas, votre demande n'est pas possible. »                                    |
 | autre | `UNKNOWN`           | aucune                                                                                                   |
 
-**Arrêt définitif en station virtuelle** (`rj/a`, présentateur `vn/f2`) :
+**Arrêt définitif en station virtuelle** :
 
 1. **Position** : l'app prend la station la plus proche de l'usager parmi **toutes** les stations, virtuelles ou non. Elle exige qu'elle soit à moins de `bike.release.distance` (200 m à Lyon). Sinon : « Vous êtes hors de portée de la station virtuelle, vous ne pouvez pas effectuer un arrêt définitif. Rapprochez-vous ! ». Le polygone `shape` n'est pas consulté : être dans la zone n'est vérifié par rien côté app.
 2. **Station** : l'app recharge les vélos puis la station (`GET /bikes?stationNumber=`, `GET /stations/{n}`), et refuse dans trois cas :
@@ -52,13 +52,13 @@ Si le Bluetooth se coupe en route, l'app affiche « Vous devez réactiver votre 
 
 **Reprendre un vélo en station virtuelle.** L'écran station range les vélos sans `standNumber` dans une section « Station virtuelle ». La libération est le `POST .../trips` ordinaire, avec `standNumber: null` ([§ 5.6](trajets.md)). L'app ajoute « Pour libérer votre Vélo'v, appuyer sur le bouton central du guidon. », et le geste rapporte `START_TRIP_OVERFLOW`, 20 points ([§ 5.8](recompenses.md)). Le code lu n'y fait pas intervenir le Bluetooth.
 
-**Arrêt minute** (`rj/b`, `rj/d`, `rj/o`) :
+**Arrêt minute** :
 
 - **Démarrer** : l'app lit `2d50`, avec 3 essais espacés de 3 s. Si l'état est `UNKNOWN`, `CAN_NOT_BE_LOCKED` ou `TECHNICAL_ISSUE`, elle écrit le `token` sur `2d41`. L'usager verrouille ensuite le vélo, et l'app surveille `2d50` comme plus haut.
 - **Repartir** : l'app écrit le `token` sur `2d41`, avec 3 essais espacés de 3 s, puis `"1"` sur `2d51`.
 - **Forcer le déverrouillage** : même paire d'écritures, sans nouvel essai. L'app le propose quand « Votre vélo est verrouillé mais votre mobile n'a pas reçu l'information de verrouillage ? ». Elle propose aussi de « passer votre carte d'accès sur le guidon de votre vélo » : le boîtier du guidon lit donc la carte Vélo'v.
 
-Lu dans le binaire Android 3.3.10 : `CGVService` pour le protocole, `ji/a` pour les états, `rj/a`, `rj/b`, `rj/d` et `rj/o` pour les parcours, `om/a` pour la distance, `ContractsMapper` pour les features. **Rien de tout cela n'a été exercé** : aucun vélo de Lyon ne l'accepte tant que les deux features sont fausses. L'app iOS n'a pas été lue.
+Protocole, états, parcours, distance et features : lus dans le binaire Android 3.3.10. **Rien de tout cela n'a été exercé** : aucun vélo de Lyon ne l'accepte tant que les deux features sont fausses. L'app iOS n'a pas été lue.
 
 ---
 

@@ -76,7 +76,7 @@ curl -s "https://api.cyclocity.fr/contracts/lyon/rewards/configurations" -H "Aut
 
 Plafond de crédit : 500 (`rewards.credit.maximum.amount`).
 
-**Inviter un ami** (📱, APK 3.3.10, écran `reward/invite`, use case `sk/a` ; jamais exercé, l'appel débite les points). Contrairement à son nom, rien n'est envoyé à l'ami : la personne qui invite reçoit sur son propre compte un ticket 1 trajet, valable 24 h, qui lui permet de libérer un second vélo. Deux appels :
+**Inviter un ami** (📱, APK 3.3.10, écran `reward/invite` ; jamais exercé, l'appel débite les points). Contrairement à son nom, rien n'est envoyé à l'ami : la personne qui invite reçoit sur son propre compte un ticket 1 trajet, valable 24 h, qui lui permet de libérer un second vélo. Deux appels :
 
 1. `POST /accounts/{id}/rewards/consume/promocode`, sans corps, `Accept: application/vnd.rewards.v5+json` -> `{ "promoCode", "offerId", "badgeId", "badgeType", "rewardsSpent" }`. **Les points sont débités ici.** Le prix est le `reward` de `PROMOCODE` (50) ; l'app masque l'écran si l'entrée est désactivée, grise le bouton tant que le solde ne suffit pas (« Il vous manque %d points pour profiter du service. »). Refus reconnus : `rewards.exception.insufficient.rewards`, `rewards.exception.locked.account` (« Pour inviter un ami vous devez avoir un compte actif. »), `rewards.exception.no.valid.subscription` (« …un abonnement en cours de validité. »).
 2. Process `SHORT_TERM_SUBSCRIPTION_V2` ([§ 6](process.md)) sur le même compte, avec les valeurs reçues : `promocode`, `offerId` et `badgeId` typés `Long`, `badgeType`, `startDate` (maintenant), `platform: MOBILE` et les paramètres « navigateur ». Pas de `cgauVersion`. Le ticket est l'offre `579060` « Invitation ami » ([§ 5.5](abonnements.md)).

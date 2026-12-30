@@ -31,7 +31,7 @@ Identity: {accessToken}
 | `subscriptionId` | UUID d'un abonnement `ST` ou `LT` en cours et non verrouillé ([§ 5.5](abonnements.md))                                     |
 | `bikeId`         | `id` (UUID) du vélo, lu dans `GET /bikes`. Pas son **numéro**, à l'inverse de `/trips/{tripId}/rate` ([§ 5.6](trajets.md)) |
 
-L'interface Retrofit ne déclare **aucun en-tête** : le corps part en `application/json; charset=UTF-8` (convertisseur Jackson), sans `Accept`, les champs dans l'ordre du constructeur `CreateBooking` ci-dessus. Inchangé dans l'app 3.6.1 (`ug/d`, `cl/a`). Le `GET`, capturé sur l'app iOS avec `Accept: */*`, répond `Content-Type: application/booking+json`.
+L'interface Retrofit ne déclare **aucun en-tête** : le corps part en `application/json; charset=UTF-8` (convertisseur Jackson), sans `Accept`, les champs dans l'ordre du constructeur `CreateBooking` ci-dessus. Inchangé dans l'app 3.6.1. Le `GET`, capturé sur l'app iOS avec `Accept: */*`, répond `Content-Type: application/booking+json`.
 
 Réponse du `POST`, et forme de chaque élément du `GET` :
 
@@ -51,7 +51,7 @@ Réponse du `POST`, et forme de chaque élément du `GET` :
 
 `endTime` est la fin de la réservation. Son format n'a jamais été capturé : l'exemple suppose la convention des autres dates ([§ 4.3](../conventions.md#43-formats)).
 
-**Ce que fait l'app Android avant le `POST`** (`il/a$a`) :
+**Ce que fait l'app Android avant le `POST`** :
 
 1. Trois contrôles locaux : l'utilisateur est connecté, le compte n'est pas verrouillé, le moyen de paiement est valide.
 2. `GET /accounts/{id}/rewards` (`vnd.rewards.v5`). Une erreur, par exemple le `404` d'un compte sans points, vaut un solde vide.
@@ -63,9 +63,9 @@ Réponse du `POST`, et forme de chaque élément du `GET` :
 
 L'app n'appelle rien pour débiter les points : c'est le serveur qui les retire.
 
-**L'affichage.** L'app croise `GET /bookings` et `GET /bikes` par `bikeId` (`gh/b`) :
+**L'affichage.** L'app croise `GET /bookings` et `GET /bikes` par `bikeId` :
 
-- un vélo `RESERVED` réservé par le compte affiche « Vite ! Votre vélo vous attend » et le temps restant jusqu'à `endTime`. Il se libère **exactement** comme un autre, par `POST .../trips` ([§ 5.6](trajets.md)) : ni l'`id` de la réservation ni son `subscriptionId` ne sont envoyés. Le modèle de l'app ne lit d'une réservation que `bikeId`, `endTime` et `standNumber` (`lh/a` en 3.3.10, `mh/a` en 3.6.1, `kj/a` en 3.7.1). Le serveur peut pourtant refuser ce vélo en `404 trips.exception.bookings.already.reserved` ([§ 5.6](trajets.md), observé le 22/10/2026) ;
+- un vélo `RESERVED` réservé par le compte affiche « Vite ! Votre vélo vous attend » et le temps restant jusqu'à `endTime`. Il se libère **exactement** comme un autre, par `POST .../trips` ([§ 5.6](trajets.md)) : ni l'`id` de la réservation ni son `subscriptionId` ne sont envoyés. Le modèle de l'app ne lit d'une réservation que `bikeId`, `endTime` et `standNumber` (3.3.10, 3.6.1 et 3.7.1). Le serveur peut pourtant refuser ce vélo en `404 trips.exception.bookings.already.reserved` ([§ 5.6](trajets.md), observé le 22/10/2026) ;
 - un vélo `RESERVED` sans réservation du compte affiche « Réservé par un utilisateur ». L'app refuse de le libérer sans appeler l'API ;
 - une fois `endTime` passé, l'app tient la réservation pour expirée, même si le vélo porte encore le statut `RESERVED`.
 
@@ -73,7 +73,7 @@ L'app n'appelle rien pour débiter les points : c'est le serveur qui les retire.
 
 « Réserver ce vélo » n'est proposé que si trois conditions sont réunies : le contrat déclare la feature `bike.booking.duration` (sa seule présence suffit, la valeur n'est pas lue), le vélo est à une borne, et il n'est pas déjà réservé.
 
-Lu dans le binaire Android 3.3.10, et relu identique dans la 3.6.1 le 23/10/2026 (qui reste en `bikes.v3`) : `tg/d` pour les routes, `CreateBooking` et `Booking` pour les corps, `il/a$a` pour le parcours, `iq/d$b` pour l'affichage. Seul le `GET` a été capturé, et seulement vide ([§ 7.2](../app-officielle.md#72-écran-station-avant-déverrouillage)). Le `POST` n'a été relevé que par ses refus, ci-dessous : sa réponse de succès n'a jamais été notée telle quelle. Il coûte des points et retire le vélo aux autres usagers pendant 15 min. La table des codes d'erreur de l'app ne contient aucun code propre aux réservations : tout échec y affiche « La réservation de votre vélo n'a pas fonctionné. » (`booking_bike_failed`), sans recharger la station. Un refus a été observé le 06/10/2026, quatre fois de suite sur un vélo réservé par un autre usager : `400 {"code":"booking.exception.bike.already.reserved","message":"The requested bike is already reserved"}`. Un second refus a été observé le 12/10/2026, quatre fois de suite, dix minutes après une réservation réussie du même compte encore en cours : `400 {"code":"bookings.exception.not.authorized","message":"The booking is not authorized"}` (notez le pluriel `bookings`). Rien ne le documente, mais aucune seconde réservation n'a abouti pendant qu'une autre courait : un compte n'a qu'**une réservation à la fois**.
+Lu dans le binaire Android 3.3.10, et relu identique dans la 3.6.1 le 23/10/2026 (qui reste en `bikes.v3`) : routes, corps (`CreateBooking`, `Booking`), parcours et affichage. Seul le `GET` a été capturé, et seulement vide ([§ 7.2](../app-officielle.md#72-écran-station-avant-déverrouillage)). Le `POST` n'a été relevé que par ses refus, ci-dessous : sa réponse de succès n'a jamais été notée telle quelle. Il coûte des points et retire le vélo aux autres usagers pendant 15 min. La table des codes d'erreur de l'app ne contient aucun code propre aux réservations : tout échec y affiche « La réservation de votre vélo n'a pas fonctionné. » (`booking_bike_failed`), sans recharger la station. Un refus a été observé le 06/10/2026, quatre fois de suite sur un vélo réservé par un autre usager : `400 {"code":"booking.exception.bike.already.reserved","message":"The requested bike is already reserved"}`. Un second refus a été observé le 12/10/2026, quatre fois de suite, dix minutes après une réservation réussie du même compte encore en cours : `400 {"code":"bookings.exception.not.authorized","message":"The booking is not authorized"}` (notez le pluriel `bookings`). Rien ne le documente, mais aucune seconde réservation n'a abouti pendant qu'une autre courait : un compte n'a qu'**une réservation à la fois**.
 
 ---
 

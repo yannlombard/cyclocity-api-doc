@@ -19,7 +19,7 @@ curl -s -X POST "$S/$SUB_ID/periods/$PERIOD_ID/reports" -H "Authorization: Taknv
 
 - `periods` = `CURRENT`, `PAST`, `FUTURE`, combinables (`periods=PAST,CURRENT,FUTURE`). **Sans `periods`, seuls les abonnements courants sont renvoyés** (`[]` si aucun).
 - `type` = `ST` | `LT` | `UB` | `BATTERY` | `PARKING` (les quatre derniers sont interrogés un à un par l'app 3.6.1).
-- `typeList` (répétable) : plusieurs types en une requête, la forme de l'app Android (`typeList=ST&typeList=LT`, `ug/r.c`), là où l'app iOS répète la requête avec `type=`. L'Android écrit aussi `isLocked=false` plutôt que `0`.
+- `typeList` (répétable) : plusieurs types en une requête, la forme de l'app Android (`typeList=ST&typeList=LT`), là où l'app iOS répète la requête avec `type=`. L'Android écrit aussi `isLocked=false` plutôt que `0`.
 - `noStatus` (répétable) : exclut les abonnements portant ce statut ; observé avec `CLOSED`, `INCOMPLETE_FILE` et `NOT_VALID_YET` (`?noStatus=CLOSED&noStatus=INCOMPLETE_FILE&noStatus=NOT_VALID_YET&periods=CURRENT&type=LT`, app 3.6.1).
 - `isLocked=0` : exclut les abonnements verrouillés (expirés/clos).
 - `sort=DESC` (front web).
