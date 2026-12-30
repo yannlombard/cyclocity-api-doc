@@ -2,13 +2,7 @@
 
 # 5.8 Récompenses (programme fidélité)
 
-| Méth.   | Endpoint                                                    | Auth | Description                                                                                            | Statut       |
-| ------- | ----------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------ | ------------ |
-| `GET`   | `/accounts/{id}/rewards`                                    | C+I  | Solde de points                                                                                        | ✅           |
-| `PATCH` | `/accounts/{id}/rewards` `{"autoSpend": true\|false}`       | C+I  | Utilisation automatique des points                                                                     | ✅           |
-| `GET`   | `/accounts/{id}/rewards/history?page=0`                     | C+I  | Historique des mouvements de points (page Spring, 200 par page)                                        | ✅           |
-| `GET`   | `/rewards/configurations`, `/rewards/configurations/{name}` | C    | Règles du programme / une seule, par son `name` (`415` sans `Accept: application/vnd.rewards.v5+json`) | ✅ / ✅ live |
-| `POST`  | `/accounts/{id}/rewards/consume/promocode`                  | C+I  | Échanger des points contre un ticket « Inviter un ami »                                                | 📱 🧩        |
+Routes de ce sujet : [tableau](../routes.md#récompenses), avec la preuve et les précisions de chacune.
 
 **Exemples :**
 

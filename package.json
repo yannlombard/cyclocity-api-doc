@@ -1,0 +1,17 @@
+{
+  "name": "cyclocity-api-doc",
+  "private": true,
+  "type": "module",
+  "license": "CC-BY-4.0",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "generer": "node outils/generer-routes.mjs",
+    "verifier": "node outils/verifier.mjs",
+    "relever": "node outils/releve-routes.mjs"
+  },
+  "devDependencies": {
+    "yaml": "2.9.1"
+  }
+}

@@ -91,7 +91,7 @@ Et ensuite ?
 
 **Fichiers**
 
-- [`cyclocity.openapi.yaml`](cyclocity.openapi.yaml) : OpenAPI 3.1, à importer dans Swagger UI, Redoc, Insomnia ou un générateur de client
+- [`cyclocity.openapi.yaml`](cyclocity.openapi.yaml) : OpenAPI 3.1, source unique des routes, à importer dans Swagger UI, Redoc, Insomnia ou un générateur de client
 - [`cyclocity.postman_collection.json`](cyclocity.postman_collection.json) : collection Postman v2.1
 - [`PROTOCOLE.md`](PROTOCOLE.md) : vérifier les routes et en chercher de nouvelles
 - [`CONTRIBUTING.md`](CONTRIBUTING.md) : contribuer

@@ -4,11 +4,7 @@
 
 Les opérations « transactionnelles » (souscrire, renouveler, enregistrer une CB, changer de badge, régulariser un paiement) passent par un moteur de **process** générique :
 
-| Méth.    | Endpoint                                                                | Description                                                                                                                                 | Statut |
-| -------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| `POST`   | `/accounts/{id}/processes[?returns=]` `{ "type", "parameters": {...} }` | Lancer un process ; `returns` répétable, demande une valeur calculée en retour ([§ 6.3](#63-selfcare--le-verdict-revient-dans-la-réponse-)) | ✅     |
-| `PATCH`  | `/accounts/{id}/processes/{processId}`                                  | Confirmer / reprendre un process (`toResume`)                                                                                               | 🌐 📚  |
-| `DELETE` | `/accounts/{id}/processes/{processId}`                                  | Annuler                                                                                                                                     | 📚     |
+Routes de ce sujet : [tableau](../routes.md#process), avec la preuve et les précisions de chacune.
 
 **Exemples :**
 

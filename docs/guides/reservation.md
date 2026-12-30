@@ -2,10 +2,7 @@
 
 # 5.9 Réservation d'un vélo (📱)
 
-| Méth.  | Endpoint                  | Auth | Description                                                     | Statut |
-| ------ | ------------------------- | ---- | --------------------------------------------------------------- | ------ |
-| `GET`  | `/accounts/{id}/bookings` | C+I  | Réservations en cours du compte (`[]` sans réservation)         | ✅     |
-| `POST` | `/accounts/{id}/bookings` | C+I  | Réserver un vélo accroché à une borne, pour 15 min et 10 points | 📱     |
+Routes de ce sujet : [tableau](../routes.md#compte), avec la preuve et les précisions de chacune.
 
 Le binaire Android 3.3.10 ne déclare ni `DELETE` ni `PATCH` sur cette ressource : une réservation ne s'annule pas depuis l'app. Elle expire, ou se consomme en libérant le vélo.
 

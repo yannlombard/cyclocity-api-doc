@@ -2,14 +2,7 @@
 
 # 5.6 Trajets et statistiques
 
-| Méth.  | Endpoint                                      | Auth | Description                                                                                                                                                                              | Statut  |
-| ------ | --------------------------------------------- | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------- |
-| `POST` | `/accounts/{id}/subscriptions/{subId}/trips`  | C+I  | **Déverrouiller un vélo**                                                                                                                                                                | ✅      |
-| `GET`  | `/accounts/{id}/trips/ongoing`                | C+I  | Trajet en cours (`[]` sinon)                                                                                                                                                             | ✅      |
-| `GET`  | `/accounts/{id}/trips[?status=...]`           | C+I  | Historique (les plus récents en premier) ; l'app 3.6.1 filtre `?status=FINISHED&status=ERROR&status=REVERSED`. Un trajet passé peut y perdre ses stations, puis disparaître (ci-dessous) | ✅ live |
-| `GET`  | `/accounts/{id}/subscriptions/{kiwiId}/trips` | C+I  | Trajets d'un abonnement ; `200 []` en direct pour un ticket « 1 trajet » échu (15/10/2026), liste non vide jamais vue                                                                    | 📚      |
-| `POST` | `/accounts/{id}/trips/{tripId}/rate`          | C+I  | Noter le vélo (5 points de fidélité)                                                                                                                                                     | 📱      |
-| `GET`  | `/accounts/{id}/stats?...`                    | C+I  | Statistiques agrégées                                                                                                                                                                    | ✅      |
+Routes de ce sujet : [tableau](../routes.md#trajets-et-statistiques), avec la preuve et les précisions de chacune.
 
 **Exemples :**
 

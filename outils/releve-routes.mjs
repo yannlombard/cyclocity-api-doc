@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Étape 1 du protocole (PROTOCOLE.md) : demander au serveur quelles routes il
- * sert, et comparer sa réponse à outils/routes.txt.
+ * sert, et comparer sa réponse à cyclocity.openapi.yaml.
  *
  * N'envoie que des requêtes OPTIONS, avec un client token et des identifiants
  * inventés. Aucun compte réel, aucune écriture. Seule exception : le POST qui
@@ -11,9 +11,10 @@
  *   node outils/releve-routes.mjs               relevé complet
  *   node outils/releve-routes.mjs --reprendre   reprend un relevé interrompu le jour même
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { operations } from './commun.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const OUT = process.env.RELEVE_DIR ?? join(HERE, '..', 'releves');
@@ -38,6 +39,7 @@ const VALUES = {
   platform: 'MOBILE',
   locale: 'fr',
   version: 'v3',
+  file: 'station_status.json',
 };
 
 /**
@@ -85,14 +87,29 @@ export function normalise(path) {
 
 export const keyOf = (t) => normalise(t).replace(/\{[^}]*\}/g, '{}');
 
-export const readRoutes = (text) =>
-  text
+/** Les routes de l'OpenAPI, une par chemin, et ce qu'il sait déjà de leur retrait. */
+function documentedRoutes() {
+  const routes = new Map();
+  for (const { method, path: written, notServed } of operations()) {
+    const path = written.replace('/environments/PRD/', '/environments/{environment}/');
+    const route = routes.get(path) ?? { template: path, methods: [], notServed: null };
+    route.methods.push(method);
+    route.notServed ??= notServed;
+    routes.set(path, route);
+  }
+  return [...routes.values()];
+}
+
+/** Les chemins vus ailleurs, un par ligne, que le serveur doit confirmer. */
+const candidates = () => {
+  const file = join(HERE, 'candidates.txt');
+  if (!existsSync(file)) return [];
+  return readFileSync(file, 'utf8')
     .split('\n')
-    .filter((l) => l.trim() && !l.startsWith('#'))
-    .map((l) => {
-      const [methods, template] = l.trim().split(/\s+/);
-      return { template, methods: methods.split(','), candidate: methods === '?' };
-    });
+    .map((l) => l.trim())
+    .filter((l) => l && !l.startsWith('#'))
+    .map((template) => ({ template, methods: [], candidate: true }));
+};
 
 /** Deux jeux d'identifiants inventés : des UUID, puis des nombres. */
 const fill = (template, numeric) =>
@@ -237,17 +254,37 @@ function withoutInstances(served) {
 export function compare(routes, state) {
   const { answers } = state;
   const served = withoutInstances(state.served);
-  const documented = new Map(routes.filter((r) => !r.candidate).map((r) => [keyOf(r.template), r]));
+  // `/accounts/{email}` et `/accounts/{accountId}` sont la même route pour le serveur.
+  const documented = new Map();
+  for (const r of routes.filter((x) => !x.candidate)) {
+    const same = documented.get(keyOf(r.template));
+    documented.set(keyOf(r.template), {
+      ...r,
+      methods: [...new Set([...(same?.methods ?? []), ...r.methods])],
+    });
+  }
   const report = {
     conformes: [],
+    revenues: [],
     ecarts: [],
     nonServies: [],
+    dejaSignalees: [],
     sansDescription: [],
     absentes: [],
     exploitation: 0,
   };
+  // `/gbfs/v3/{file}` dans la doc, `/gbfs/v3/station_status.json` côté serveur.
+  const instances = (key) => {
+    const pattern = new RegExp(`^${key.replace(/[.]/g, '\\.').replace(/\{\}/g, '[^/{}]+')}$`);
+    return Object.keys(served).filter((k) =>
+      pattern.test(k.replace(/^\/contracts\/\{\}/, '/contracts/_')),
+    );
+  };
+  const covered = new Set();
   for (const [key, r] of documented) {
-    const s = served[key];
+    const found = served[key] ? [key] : instances(key);
+    found.forEach((k) => covered.add(k));
+    const s = found.length ? { methods: found.flatMap((k) => served[k].methods) } : null;
     if (s?.methods.length) {
       const methods = [...new Set(s.methods.map((m) => m.method))];
       const extra = methods.filter((m) => m !== 'HEAD' && !r.methods.includes(m));
@@ -255,12 +292,13 @@ export function compare(routes, state) {
       if (missing.length)
         report.ecarts.push({ route: r.template, documentees: r.methods, servies: methods });
       else report.conformes.push({ route: r.template, enPlus: extra });
+      if (r.notServed) report.revenues.push(r.template);
     } else if (answers[key]?.status === 404 && !answers[key].code)
-      report.nonServies.push(r.template);
+      report[r.notServed ? 'dejaSignalees' : 'nonServies'].push(r.template);
     else report.sansDescription.push({ route: r.template, ...(answers[key] ?? { status: null }) });
   }
   for (const [key, s] of Object.entries(served)) {
-    if (documented.has(key) || !s.methods.length) continue;
+    if (covered.has(key) || !s.methods.length) continue;
     if (isOperator(key) || onlyManages(key, s.methods)) report.exploitation++;
     else report.absentes.push(s);
   }
@@ -284,6 +322,7 @@ ${state.complete ? 'Relevé complet' : `**Relevé incomplet** : ${state.stopped 
 | Servies, méthodes conformes | ${report.conformes.length} |
 | Servies, méthode différente | ${report.ecarts.length} |
 | Non servies (404 de routage) | ${report.nonServies.length} |
+| Non servies, déjà signalées (\`x-not-served\`) | ${report.dejaSignalees.length} |
 | Sans description, à vérifier par lecture | ${report.sansDescription.length} |
 | Servies, absentes de la doc | ${report.absentes.length} |
 | Routes d'exploitant, écartées | ${report.exploitation} |
@@ -295,6 +334,14 @@ ${list(report.ecarts, (e) => `\`${short(e.route)}\` : documentée ${e.documentee
 ## Non servies
 
 ${list(report.nonServies, (r) => `\`${short(r)}\``)}
+
+## De nouveau servies, malgré \`x-not-served\`
+
+${list(report.revenues, (r) => `\`${short(r)}\``)}
+
+## Non servies, déjà signalées
+
+${list(report.dejaSignalees, (r) => `\`${short(r)}\``)}
 
 ## Sans description
 
@@ -314,7 +361,7 @@ async function main(args) {
   const trial = args.includes('--essai');
   const date = new Date().toISOString().slice(0, 10);
   const file = join(OUT, `${date}${trial ? '-essai' : ''}.json`);
-  const all = readRoutes(readFileSync(join(HERE, 'routes.txt'), 'utf8'));
+  const all = [...documentedRoutes(), ...candidates()];
   const routes = trial
     ? all.filter((r) => /\{contract\}\/(stations|stations\/\{number\}|parks)$/.test(r.template))
     : all;

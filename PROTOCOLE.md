@@ -32,29 +32,29 @@ Le serveur ne nomme que les routes voisines d'un chemin déjà connu. Les autres
    ```
 
 2. **Écarter** les projets qui ne lisent que `/gbfs/` (104 sur 132 le 30/12/2026), puis cloner les autres sans rien exécuter.
-3. **Extraire** les chaînes qui contiennent un nom de ressource (`stations`, `accounts`, `trips`…), remplacer les valeurs par `{…}`, retirer ce que contient déjà `outils/routes.txt`.
+3. **Extraire** les chaînes qui contiennent un nom de ressource (`stations`, `accounts`, `trips`…), remplacer les valeurs par `{…}`, retirer ce que contient déjà l'OpenAPI.
 4. **Lire les clients officiels** : la table de routes du site ([§ 1](docs/methodologie.md)) dans plusieurs villes, et les interfaces de l'app Android ([§ 7.8](docs/app-officielle.md#78-toutes-les-routes-de-lapp-android-361)). Ils connaissent des routes qu'aucun projet ne cite.
-5. **Ajouter chaque chemin inconnu** à `outils/routes.txt`, avec `?` à la place des méthodes et sa source. L'étape 1 dit s'il existe.
+5. **Écrire chaque chemin inconnu** dans `outils/candidates.txt`, un par ligne (`/contracts/{contract}/…`), avec sa source en commentaire `#`. L'étape 1 dit s'il existe.
 
 Restent hors d'atteinte : les dépôts privés, les apps fermées et les routes qu'aucun client n'appelle.
 
 ## Étape 1 : demander au serveur
 
-Le serveur décrit ses routes en réponse à `OPTIONS` (format WADL). L'outil interroge chaque route de [`outils/routes.txt`](outils/routes.txt) et ses chemins parents, suit les routes voisines que le serveur nomme, puis compare. Il faut Node 20 ou plus récent, sans rien installer.
+Le serveur décrit ses routes en réponse à `OPTIONS` (format WADL). L'outil interroge chaque route de [`cyclocity.openapi.yaml`](cyclocity.openapi.yaml) et ses chemins parents, suit les routes voisines que le serveur nomme, puis compare. Il faut Node 20 ou plus récent, et `npm ci` une première fois (une seule dépendance, `yaml`).
 
 ```bash
 node outils/releve-routes.mjs --essai   # 3 routes : stations, station, parks
 node outils/releve-routes.mjs           # relevé complet
 ```
 
-1. Lancer l'essai. `stations` doit être « servie » et `parks` « non servie » (elle répond `404`, [§ 5.1](docs/guides/contrat.md)). Sinon, s'arrêter : la méthode ne marche plus.
+1. Lancer l'essai. `stations` doit être « servie » et `parks` « non servie, déjà signalée » (elle répond `404`). Sinon, s'arrêter : la méthode ne marche plus.
 2. Lancer le relevé complet, puis lire `releves/AAAA-MM-JJ.md`.
 3. Après un arrêt, attendre une heure et ajouter `--reprendre` (le même jour).
 4. Refaire un relevé au moins 24 h plus tard avant de déclarer une route disparue.
 
 `releves/` n'est pas versionné : le fichier `.json` contient aussi les routes d'exploitant.
 
-**Limites.** Le serveur ne décrit ni les corps, ni les droits, ni l'effet d'une route. Ses media-types peuvent différer de ceux que l'API accepte vraiment. Une route sans lien avec un chemin déjà connu reste invisible : quand un autre projet en cite une, l'ajouter à `outils/routes.txt` avec `?` à la place des méthodes, et sa source.
+**Limites.** Le serveur ne décrit ni les corps, ni les droits, ni l'effet d'une route. Ses media-types peuvent différer de ceux que l'API accepte vraiment. Une route sans lien avec un chemin déjà connu reste invisible : quand un autre projet en cite une, l'ajouter à `outils/candidates.txt`.
 
 ## Étape 2 : lire les routes publiques
 
@@ -103,14 +103,14 @@ Une écriture qu'aucun client officiel n'envoie ne peut pas être observée. Ell
 
 **Routes déjà dans la doc**
 
-| Constat                                                                       | Décision                                               |
-| ----------------------------------------------------------------------------- | ------------------------------------------------------ |
-| Servie, mêmes méthodes                                                        | Garder le statut ; noter la date du relevé             |
-| Servie, autre méthode                                                         | Corriger la méthode, statut 🧾                         |
-| Réponse réelle à l'étape 2 ou 3                                               | ✅ live, avec la date                                  |
-| Non servie, mais une lecture réussit                                          | La lecture l'emporte : garder la route                 |
-| Non servie dans deux relevés espacés de 24 h, et lecture en `404` sans `code` | « Retirée (constaté le …) » ; garder la ligne six mois |
-| `404` avec un `code`, `401`, `403`, `405`, `406`, `415`                       | La route existe : chercher le bon appel                |
+| Constat                                                                       | Décision                                                  |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------- |
+| Servie, mêmes méthodes                                                        | Garder le statut ; noter la date du relevé                |
+| Servie, autre méthode                                                         | Corriger la méthode, statut 🧾                            |
+| Réponse réelle à l'étape 2 ou 3                                               | ✅ live, avec la date                                     |
+| Non servie, mais une lecture réussit                                          | La lecture l'emporte : garder la route                    |
+| Non servie dans deux relevés espacés de 24 h, et lecture en `404` sans `code` | `x-not-served` et `deprecated` ; garder la route six mois |
+| `404` avec un `code`, `401`, `403`, `405`, `406`, `415`                       | La route existe : chercher le bon appel                   |
 
 **Routes absentes de la doc**
 
@@ -140,10 +140,17 @@ Reste inconnu   …
 
 ### Mise à jour
 
-1. Le guide du sujet dans `docs/guides/` : le tableau, un exemple si la route est ✅. Les media-types vont dans `docs/conventions.md` ([§ 4.1](docs/conventions.md#41-négociation-de-contenu-versionnée)).
-2. `cyclocity.openapi.yaml`, avec `x-status`, puis `npx @redocly/cli lint cyclocity.openapi.yaml`.
+1. `cyclocity.openapi.yaml`, la seule source des routes : chemin, `x-status`, autres sources dans `x-also`, précisions dans `description`. Une route retirée reçoit `deprecated: true` et `x-not-served` avec la date.
+2. Le guide du sujet, dans `docs/guides/`, si la route change un parcours ou mérite un exemple ; les media-types au [§ 4.1](docs/conventions.md#41-négociation-de-contenu-versionnée).
 3. `cyclocity.postman_collection.json`, sauf pour une route 🧾.
-4. `outils/routes.txt`.
+4. Puis, sans rien envoyer à l'API :
+
+   ```bash
+   npm run generer    # réécrit les tableaux de docs/routes.md
+   npm run verifier   # liens, tableaux à jour, collection Postman
+   npx @redocly/cli lint cyclocity.openapi.yaml
+   ```
+
 5. Relire le diff à la recherche de données personnelles avant de commiter.
 
 Pour une route repérée grâce à un autre projet, citer ce projet ([§ 13](docs/sources.md)) et refaire la preuve soi-même. Ne pas recopier son texte ni ses tableaux si sa licence n'est pas compatible avec CC BY 4.0, ce qui est le cas de la GPL.

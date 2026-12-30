@@ -2,20 +2,7 @@
 
 # 5.5 Abonnements
 
-| Méth.   | Endpoint                                                                    | Auth | Description                                                                                                   | Statut   |
-| ------- | --------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------------------------------------------- | -------- |
-| `GET`   | `/accounts/{id}/subscriptions[?periods=...&type=...&isLocked=...&sort=...]` | C+I  | Liste des abonnements                                                                                         | ✅       |
-| `GET`   | `/accounts/{id}/subscriptions/{subId}`                                      | C+I  | Détail                                                                                                        | ✅       |
-| `GET`   | `/accounts/{id}/subscriptions/{subId}/statuses`, `/statuses/{status}`       | C+I  | Statuts                                                                                                       | ✅ / 🌐  |
-| `GET`   | `/accounts/{id}/subscriptions/{subId}/rentbike`                             | C+I  | « Une location est-elle en cours ? » (booléen)                                                                | 🌐 📚    |
-| `GET`   | `/accounts/{id}/subscriptions/{subId}/renewaloffers`                        | C+I  | Offres de renouvellement possibles (`vnd.renewalOffer.v2`)                                                    | 🌐       |
-| `PATCH` | `/accounts/{id}/subscriptions/{subId}`                                      | C+I  | Auto-renouvellement                                                                                           | 📚       |
-| `POST`  | `/accounts/{id}/subscriptions/{subId}/badges`                               | C+I  | Changer de badge (le front web passe par un process `CHANGE_BADGE`). `404` de routage au relevé du 30/12/2026 | 📚       |
-| `POST`  | `/accounts/{id}/subscriptions/{subId}/periods/{periodId}/reports`           | C+I  | **Reçu PDF** d'une période (base64), sans corps                                                               | ✅       |
-| `GET`   | `/accounts/{id}/subscriptions/{subId}/receipts`                             | C+I  | Reçu. `404` de routage au relevé du 30/12/2026                                                                | 📚       |
-| `GET`   | `/subscriptions/{kiwiId}/email`                                             | C    | Email lié à un abonnement                                                                                     | 📚       |
-| `POST`  | `/accounts/{id}/subscriptions/{subId}/via` `{ "stationId" }`                | C+I  | « 15 minutes de plus » quand la station d'arrivée est pleine                                                  | 🧩       |
-| `GET`   | `/accounts/{id}/periods?periodIds=a,b,c`                                    | C+I  | Périodes par identifiants ; seul un `404 accounts.exception.notfound.searched.periods` a été observé          | ✅ (404) |
+Routes de ce sujet : [tableau](../routes.md#abonnements), avec la preuve et les précisions de chacune.
 
 **Exemples :**
 

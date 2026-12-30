@@ -4,9 +4,9 @@ info:
   version: 2026.09.1
   summary: Reverse-engineering de api.cyclocity.fr tel qu'utilisé par l'app Vélo'v officiel (iOS 3.3.1, puis 3.6.1) et velov.grandlyon.com.
   description: |
-    Spécification **partielle et non officielle** dérivée de la documentation (`docs/`) (captures réseau
-    fév.-mars et sept. 2026, vérifications live du 18/08/2026). Elle couvre les endpoints observés (✅) et les
-    principaux endpoints déclarés dans le front web (🌐). Rien n'est supporté par JCDecaux ni par la
+    Spécification **partielle et non officielle**, établie par captures réseau (fév.-mars et sept. 2026), vérifications en
+    direct (18/08 et 30/12/2026) et lecture de l'app Android. C'est la source unique des routes : le tableau
+    `docs/routes.md` en est généré ; les guides de `docs/` expliquent les parcours. Rien n'est supporté par JCDecaux ni par la
     Métropole de Lyon ; les endpoints, clés et formats peuvent changer sans préavis.
 
     **Limite de débit** : toute route peut répondre `429 Too Many Requests` (doc § 4.6).
@@ -20,11 +20,16 @@ info:
     **Négociation de contenu** : la plupart des ressources exigent un `Accept` versionné
     (`application/vnd.{ressource}.v{n}+json`) ; sans lui, `406`/`415` ou une shape legacy.
 
-    Extension `x-status` sur chaque opération : `observed` (✅ capture), `live` (✅ vérifié par requête
-    directe), `declared` (🌐 front web), `decompiled` (📱 lu dans les interfaces Retrofit de l'app Android
-    officielle, 3.6.1 depuis le 23/10/2026 et 3.3.10 auparavant, non exercé en capture), `reported`
-    (📚 Pikari0 / 🧩 VLSKit, non revérifié), `described` (🧾 décrit par le serveur en réponse à `OPTIONS`,
-    relevé du 30/12/2026 : corps, droits et effet inconnus), `warn-live` (⚠️ réponse inattendue en direct). Les en-têtes communs de l'app Android 3.6.1 (`Accept-Language`,
+    **Extensions** de chaque opération :
+    - `x-status`, la meilleure preuve : `observed` (✅ capture), `live` (✅ vérifié par requête directe), `warn-live`
+      (⚠️ réponse inattendue en direct), `declared` (🌐 front web), `decompiled` (📱 interfaces Retrofit de l'app
+      Android, 3.6.1 depuis le 23/10/2026 et 3.3.10 auparavant), `pikari0` (📚) et `vlskit` (🧩), non revérifiés,
+      `described` (🧾 décrit par le serveur en réponse à `OPTIONS` : corps, droits et effet inconnus) ;
+    - `x-also`, les autres sources qui citent la route ;
+    - `x-server-name`, le nom de la méthode côté serveur ;
+    - `x-not-served`, la date du relevé où le serveur ne la servait plus.
+
+    Les en-têtes communs de l'app Android 3.6.1 (`Accept-Language`,
     `Taknv1` partout, `Identity` seulement sous `/accounts/`) sont au § 4.5 de la doc.
 
     Utilisez uniquement **votre propre compte** et respectez les CGU du service. Pour les seules
@@ -102,6 +107,19 @@ paths:
                   accessToken:
                     { type: string, description: 'JWT RS256, payload zlib-compressé (`zip: DEF`)' }
                   refreshToken: { type: string, format: uuid }
+      x-also: [decompiled]
+  /auth/environments/PRD/account_tokens:
+    post:
+      tags: [Auth]
+      operationId: createAccountToken
+      summary: Token de compte
+      description: Déclaré par le front web et par VLSKit, jamais observé.
+      x-status: declared
+      x-also: [vlskit]
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /auth/access_tokens:
     post:
       tags: [Auth]
@@ -132,6 +150,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+      x-also: [decompiled]
 
   # ---------------------------------------------------------------- Contrat
   /contracts:
@@ -155,6 +174,7 @@ paths:
       tags: [Contrat]
       operationId: getContract
       summary: Métadonnées du contrat + features (175 sur Lyon)
+      description: Les 175 `features` sont décrites au § 9.
       x-status: observed
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -163,12 +183,14 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Contract' }
+      x-also: [decompiled]
   /contracts/{contract}/features:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
       tags: [Contrat]
       operationId: listFeatures
       summary: Les features seules
+      description: 176 entrées.
       x-status: observed
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -207,7 +229,10 @@ paths:
       tags: [Contrat]
       operationId: listSponsoring
       summary: Bannières / splash screen
-      description: "L'app Android 3.6.1 (`qi/l`) envoie `?platform=MOBILE&type=WELCOME_IMAGE&active=true`, dans cet ordre, sans `Accept`."
+      description: |-
+        L'app Android 3.6.1 (`qi/l`) envoie `?platform=MOBILE&type=WELCOME_IMAGE&active=true`, dans cet ordre, sans `Accept`.
+
+        Sans filtre : tout l'historique, 55 entrées. `platform` : `WEB` ou `MOBILE` ; `type` : `BANNER` ou `WELCOME_IMAGE`.
       x-status: observed
       parameters:
         - { name: platform, in: query, schema: { type: string, enum: [WEB, MOBILE] } }
@@ -236,6 +261,7 @@ paths:
                     colorBtn: { type: string }
                     createdAt: { type: string }
                     updatedAt: { type: string }
+      x-also: [decompiled]
   /contracts/{contract}/assets/{documentId}:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -252,6 +278,7 @@ paths:
           content:
             application/vnd.document.v3+json:
               schema: { $ref: '#/components/schemas/Document' }
+      x-also: [decompiled]
   /contracts/{contract}/shops:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
@@ -285,6 +312,7 @@ paths:
                     status: { type: string, enum: [OPEN, CLOSED] }
                     content: { type: array, items: { type: object } }
                     updatedAt: { type: string }
+      x-also: [decompiled]
   /contracts/{contract}/shops/{shopId}:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -293,6 +321,7 @@ paths:
       tags: [Contrat]
       operationId: getShop
       summary: 'Une boutique'
+      description: '`id` lu dans `GET /shops`.'
       x-status: live
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -365,6 +394,7 @@ paths:
                   totalElements: { type: integer }
                   size: { type: integer }
                   number: { type: integer }
+      x-also: [decompiled]
   /contracts/{contract}/events/search:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -372,7 +402,7 @@ paths:
       tags: [Contrat]
       operationId: searchEvents
       summary: 'Rechercher des événements'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: Recherches, critères inconnus.
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -386,6 +416,25 @@ paths:
           content:
             application/json:
               schema: {}
+      x-server-name: get
+  /contracts/{contract}/events/{eventId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: eventId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Contrat]
+      operationId: getEvent
+      summary: Un événement station
+      description: "L'objet seul. `GET /events/search` répond `404` : le serveur y attend `POST`."
+      x-status: live
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+      x-also: [decompiled]
   /contracts/{contract}/news:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -424,7 +473,7 @@ paths:
       tags: [Contrat]
       operationId: getNews
       summary: 'Une actualité'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: Aucune actualité à Lyon pour essayer.
       x-status: described
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -433,6 +482,7 @@ paths:
           content:
             application/json:
               schema: {}
+      x-server-name: get
   /contracts/{contract}/news/search:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -440,7 +490,7 @@ paths:
       tags: [Contrat]
       operationId: searchNews
       summary: 'Rechercher des actualités'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: Recherches, critères inconnus.
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -454,6 +504,25 @@ paths:
           content:
             application/json:
               schema: {}
+      x-server-name: get
+  /contracts/{contract}/news/feed/{platform}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: platform, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Contrat]
+      operationId: getNewsFeed
+      summary: Fil RSS d'actualités
+      description: '`platform` : `MOBILE` ; vide sur Lyon (`news.activated.onmobile=false`). `WEB` -> `404`.'
+      x-status: observed
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/rss+xml:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+      x-also: [decompiled]
   /contracts/{contract}/newsimages/{imageId}:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -462,7 +531,7 @@ paths:
       tags: [Contrat]
       operationId: getNewsImage
       summary: "Image d'une actualité"
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: Vue dans un projet sur Dublin (§ 13).
       x-status: described
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -473,6 +542,7 @@ paths:
               schema: {}
             image/jpeg:
               schema: {}
+      x-server-name: get
   /contracts/{contract}/documents:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -480,7 +550,8 @@ paths:
       tags: [Contrat]
       operationId: createDocument
       summary: 'Créer un document hors compte'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: |-
+        Les clients téléversent sous le compte (§ 5.3). Effet réel possible : ne l'appelez pas pour voir.
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -494,6 +565,23 @@ paths:
           content:
             application/json:
               schema: {}
+      x-server-name: post
+  /contracts/{contract}/documents/{documentId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: documentId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Contrat]
+      operationId: getDocument
+      summary: Document (CGU, justificatif)
+      x-status: declared
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /contracts/{contract}/assets/search:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -501,7 +589,7 @@ paths:
       tags: [Contrat]
       operationId: searchAssets
       summary: 'Rechercher des assets'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: Recherche, critères inconnus.
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -519,13 +607,17 @@ paths:
               schema: {}
             application/vnd.document.v3+json:
               schema: {}
+      x-server-name: search
   /contracts/{contract}/topics:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
       tags: [Contrat]
       operationId: listTopics
       summary: 'Topics de FAQ (Lyon : RIDE, ABO, PAY, REWARDS)'
-      description: "Route du site web : l'app Android 3.6.1 n'a pas d'interface `/topics`, elle connaît ses codes (`PAY`, `ABO`, `RIDE`, `VLS`, `PARKING`)."
+      description: |-
+        Route du site web : l'app Android 3.6.1 n'a pas d'interface `/topics`, elle connaît ses codes (`PAY`, `ABO`, `RIDE`, `VLS`, `PARKING`).
+
+        Réponse : `[{ id, code, contractName }]`, `Accept: application/vnd.topic.v2+json`.
       x-status: live
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -543,13 +635,33 @@ paths:
                       code: { type: string },
                       contractName: { type: string },
                     }
+  /contracts/{contract}/tempAccesses/{phoneNumber}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: phoneNumber, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Compte]
+      operationId: getTempAccess
+      summary: Accès temporaire
+      description: Citée par Pikari0 en 2018.
+      x-status: pikari0
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /contracts/{contract}/faqs/search:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     post:
       tags: [Contrat]
       operationId: searchFaqs
       summary: FAQ d'un topic (`GET /faqs` -> 405)
-      description: 'Réponses en texte brut, `language: "fr"` seulement ; 35 questions sur Lyon au 16/09/2026 (`RIDE` 10, `ABO` 20, `PAY` 5, `REWARDS` 0). Rendue par le site (page tutoriels et espace client) ; aucune session Charles ne montre un client appeler cet endpoint, et le menu « Besoin d''aide » de l''app ne l''affiche pas.'
+      description: |-
+        Réponses en texte brut, `language: "fr"` seulement ; 35 questions sur Lyon au 16/09/2026 (`RIDE` 10, `ABO` 20, `PAY` 5, `REWARDS` 0). Rendue par le site (page tutoriels et espace client) ; aucune session Charles ne montre un client appeler cet endpoint, et le menu « Besoin d'aide » de l'app ne l'affiche pas.
+
+        L'app Android 3.6.1 envoie `{"topicId":null,"language":"fr","code":"RIDE"}` sans `Accept`, `code` parmi `PAY`, `ABO`, `RIDE`, `VLS`, `PARKING` selon l'écran (`ug/i`, `zg/h`).
       x-status: observed
       requestBody:
         required: true
@@ -589,6 +701,25 @@ paths:
                             response: { type: string },
                             language: { type: string },
                           }
+      x-also: [decompiled]
+  /contracts/{contract}/faqs/{faqId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: faqId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Contrat]
+      operationId: getFaq
+      summary: Une question de la FAQ
+      x-status: declared
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.faq.v1+json:
+              schema: {}
+            application/vnd.faq.v2+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /contracts/{contract}/cgau/{type}/valid:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -618,6 +749,7 @@ paths:
                   validityStart: { type: string, format: date }
                   isValid: { type: boolean }
                   documentId: { type: string, format: uuid }
+      x-also: [decompiled]
   /contracts/{contract}/cgau/{type}/valid/file:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -632,10 +764,7 @@ paths:
       operationId: getValidCgauFile
       summary: PDF des CGU valides d'un type, en base64 dans une enveloppe JSON
       description: >-
-        Pas de PDF brut : le document est dans `translations.content` (base64). `Accept:
-        application/vnd.cgau.v2+json` est exigé ; sans `Accept` ou avec `*/*` -> `415`, avec
-        `application/json` ou `application/pdf` -> `406`. Sans client token -> `403 role.not.allowed`.
-        Même réponse sur `/cgau/{type}/versions/{version}/file`.
+        Pas de PDF brut : le document est dans `translations.content` (base64). `Accept: application/vnd.cgau.v2+json` est exigé ; sans `Accept` ou avec `*/*` -> `415`, avec `application/json` ou `application/pdf` -> `406`. Sans client token -> `403 role.not.allowed`. Même réponse sur `/cgau/{type}/versions/{version}/file`.
       x-status: live
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -647,6 +776,7 @@ paths:
         '406':
           { description: '`Accept` autre que `application/vnd.cgau.v2+json` (page HTML Tomcat)' }
         '415': { description: '`Accept` absent ou `*/*` (page HTML Tomcat)' }
+      x-also: [decompiled]
   /contracts/{contract}/cgau/{type}/versions/{version}/file:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -669,12 +799,32 @@ paths:
           content:
             application/vnd.cgau.v2+json:
               schema: { $ref: '#/components/schemas/CgauFile' }
+      x-also: [decompiled]
+  /contracts/{contract}/cgau/{type}/versions/{version}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: type, in: path, required: true, schema: { type: string } }
+      - { name: version, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Contrat]
+      operationId: getCgauVersion
+      summary: Une version des CGU
+      description: 'Notes sur les CGU : § 5.1.'
+      x-status: declared
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.cgau.v2+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /contracts/{contract}/cgau:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
       tags: [Contrat]
       operationId: listCgau
       summary: Toutes les versions des CGU
+      description: 'Notes sur les CGU : § 5.1.'
       x-status: live
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -683,6 +833,7 @@ paths:
           content:
             application/vnd.cgau.v2+json:
               schema: { type: array, items: { type: object } }
+      x-also: [decompiled]
   /contracts/{contract}/cgau/{type}:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -691,7 +842,7 @@ paths:
       tags: [Contrat]
       operationId: getCgauByType
       summary: 'CGU par type'
-      description: '`404 cgau.exception.notfound.cgau` avec `VLS` le 30/12/2026.'
+      description: '`404 cgau.exception.notfound.cgau` avec `VLS`.'
       x-status: described
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -700,6 +851,40 @@ paths:
           content:
             application/vnd.cgau.v1+json:
               schema: {}
+      x-server-name: getOne
+  /contracts/{contract}/cgau/{documentId}/file:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: documentId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Contrat]
+      operationId: getCgauFile
+      summary: PDF de CGU par identifiant
+      description: 'Notes sur les CGU : § 5.1.'
+      x-status: declared
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.cgau.v1+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /contracts/{contract}/cgau/valid:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    get:
+      tags: [Contrat]
+      operationId: listValidCgau
+      summary: CGU valides, tous types
+      description: 'Notes sur les CGU : § 5.1.'
+      x-status: declared
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.cgau.v1+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /contracts/{contract}/locales:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -707,6 +892,7 @@ paths:
       tags: [Contrat]
       operationId: listLocales
       summary: 'Langues du contrat'
+      description: 2 langues sur Lyon.
       x-status: live
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -829,6 +1015,40 @@ paths:
                       validityStart: { type: string },
                     },
                 }
+  /contracts/{contract}/options/{optionId}/logo:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: optionId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Contrat]
+      operationId: getOptionLogo
+      summary: Logo d'une option
+      x-status: declared
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /contracts/{contract}/options:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    get:
+      tags: [Contrat]
+      operationId: listOptions
+      summary: Options et suppléments (location longue durée)
+      description: |-
+        Réponse : `[{ id, name, description, optionType, paymentPlace, amount, paymentFrequency, validityStart }]`, `optionType: EQUIPMENT…`, `paymentPlace` : `SHOP` ou `ONLINE`. 8 sur Lyon : panier, antivol…
+      x-status: live
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+      x-also: [decompiled]
   /contracts/{contract}/items:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -854,7 +1074,7 @@ paths:
       tags: [Contrat]
       operationId: getItem
       summary: 'Un article'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: '`500` avec un identifiant inventé ; `GET /items` est vide à Lyon.'
       x-status: described
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -863,12 +1083,31 @@ paths:
           content:
             application/json:
               schema: {}
+      x-server-name: getOne
+  /contracts/{contract}/items/{itemId}/logo:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: itemId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Contrat]
+      operationId: getItemLogo
+      summary: Logo d'un article
+      x-status: declared
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+      x-also: [decompiled]
   /contracts/{contract}/campaigns:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
       tags: [Contrat]
       operationId: listCampaigns
       summary: Campagnes promotionnelles (36 sur Lyon, dont des codes génériques)
+      description: 'Notes sur les campagnes : § 5.1.'
       x-status: live
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -899,20 +1138,41 @@ paths:
                     offersIds: { type: array, items: { type: integer } }
                     friend: { type: boolean }
                     sponsorship: { type: boolean }
+  /contracts/{contract}/campaigns/{campaignId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: campaignId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Contrat]
+      operationId: getCampaign
+      summary: Une campagne promotionnelle
+      description: 'Notes sur les campagnes : § 5.1.'
+      x-status: live
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+      x-also: [decompiled]
   /contracts/{contract}/defect-types:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
       tags: [Contrat]
       operationId: listDefectTypes
       summary: 'Types de défauts signalables (exige `Accept: application/vnd.defect-type.v1+json`)'
-      description: |
+      description: |-
         Alimente le motif d'une notation négative : c'est le `code` de l'entrée retenue qui part dans le
         corps de `POST .../trips/{tripId}/rate` (`cdrCode`), et son `id` qui part dans le process
         `CREATE_BIKE_DEFECT` (`bikeDefectTypeId`). **Refusé au client token web** (`403 role.not.allowed`,
         avec ou sans `Identity`, vérifié le 03/10/2026) ; ceux des apps iOS et Android la lisent sans compte. `category=DECLARED_CUSTOMER` correspond à ce que déclare un client,
         `DECLARED_AGENT` à ce que saisit un agent. Pour un vélo qui n'est pas `ELECTRICAL`, l'app Android
         retire les entrées `isElectricBike: true` avant de les afficher.
+
+        `domain` : `BIKE`, `STAND`, `STATION`, `UNKNOWN`. `category` : `DECLARED_CUSTOMER`, `DECLARED_AGENT`. Notation : § 5.6.
       x-status: live
+      x-also: [decompiled]
       parameters:
         - {
             name: domain,
@@ -942,7 +1202,9 @@ paths:
       tags: [Contrat]
       operationId: getDefectType
       summary: 'Un type de défaut'
+      description: Un seul objet de la liste, avec le même refus au client token web (30/12/2026).
       x-status: live
+      x-also: [decompiled]
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { description: '`role.not.allowed` : client token du site web' }
@@ -958,7 +1220,7 @@ paths:
       tags: [Contrat]
       operationId: searchDefectTypes
       summary: 'Rechercher des types de défauts'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: Recherche, critères inconnus.
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -976,17 +1238,20 @@ paths:
               schema: {}
             application/vnd.defect-type.v2+json:
               schema: {}
+      x-server-name: searchByContractNameAndCriteria
   /contracts/{contract}/defect-type-groups:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
       tags: [Contrat]
       operationId: listDefectTypeGroups
       summary: 'Motifs de « Je déconseille » par groupe (app Android 3.6.1, `Accept: application/vnd.defect-type-group.v1+json`)'
-      description: |
+      description: |-
         La route de l'app Android 3.6.1 (`qi/b`), à la place de `/defect-types` : un groupe (« Frein ») puis un
         motif (« Freine mal »). L'`id` du motif part dans le process `CREATE_BIKE_DEFECT` (`bikeDefectTypeId`),
         son `rating` (30 ou 60 à Lyon) dans `POST .../trips/{tripId}/rate`. **Refusé au client token web**
         (`403 role.not.allowed`) ; lu avec celui de l'app Android le 23/10/2026 : 9 groupes, 26 motifs.
+
+        Réponse : `[{ id, label: "2. Frein", translation: "Frein", isElectrical, defectTypes: [{ id, value: "Freine mal", isCommentMandatory, rating: 30 }] }]`. Suite du parcours : § 6.4.
       x-status: live
       parameters:
         - { name: locale, in: query, schema: { type: string, examples: [fr] } }
@@ -1016,6 +1281,29 @@ paths:
                           value: { type: string, examples: [Freine mal] }
                           isCommentMandatory: { type: boolean }
                           rating: { type: integer, enum: [30, 60] }
+      x-also: [decompiled]
+  /contracts/{contract}/defects:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    get:
+      tags: [Contrat]
+      operationId: listDefects
+      summary: Défauts (obsolète)
+      description: |-
+        Route de 2018, absente du site actuel comme de l'app Android 3.3.10, qui lisent `/defect-types`. Répond `415` ou `406` sans le bon media-type. Ne pas s'y appuyer.
+      deprecated: true
+      x-status: pikari0
+      parameters:
+        - { name: valid, in: query, schema: { type: boolean } }
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.defect.v1+json:
+              schema: {}
+            application/vnd.defect.v2+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
 
   # ---------------------------------------------------------------- Stations et vélos
   /contracts/{contract}/stations:
@@ -1024,10 +1312,12 @@ paths:
       tags: [Stations et vélos]
       operationId: listStations
       summary: Toutes les stations
-      description: |
+      description: |-
         Sans `Accept` versionné -> `application/station+json`, mêmes champs que `vnd.station.v4` (inclut des
         stations de test) ; la shape legacy `StationLegacy` est retirée au 23/10/2026. Avec `vnd.station.v4`
         et `?bonus=true` -> `[]` sur Lyon. Pour la carte, préférez le GBFS (§ 10) ou l'API JCDecaux v3.
+
+        Stations de test : « DEMO UX », « CYCLOBURO », « TEST BEE ».
       x-status: live
       parameters:
         - { name: bonus, in: query, schema: { type: boolean } }
@@ -1040,6 +1330,7 @@ paths:
               schema: { type: array, items: { $ref: '#/components/schemas/Station' } }
             application/vnd.station.v4+json:
               schema: { type: array, items: { $ref: '#/components/schemas/Station' } }
+      x-also: [decompiled]
   /contracts/{contract}/stations/{number}:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1059,6 +1350,7 @@ paths:
               schema: { $ref: '#/components/schemas/Station' }
             application/station+json:
               schema: { $ref: '#/components/schemas/Station' }
+      x-also: [decompiled]
   /contracts/{contract}/stations/{number}/info:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1067,7 +1359,10 @@ paths:
       tags: [Stations et vélos]
       operationId: getStationInfo
       summary: Infos station (label, code, country, agency, district)
-      description: Lue le 18/08/2026 ; `404` de routage le 30/12/2026, sans doute retirée (à confirmer).
+      description: |-
+        Lue le 18/08/2026 ; `404` de routage le 30/12/2026, sans doute retirée (à confirmer).
+
+        Avec ou sans `Accept`.
       x-status: warn-live
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -1083,6 +1378,8 @@ paths:
                   country: { type: integer }
                   agency: { type: integer }
                   district: { type: integer }
+      deprecated: true
+      x-not-served: 2026-12-30
   /contracts/{contract}/stations/{number}/bikes:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -1091,6 +1388,7 @@ paths:
       tags: [Stations et vélos]
       operationId: listStationBikes
       summary: 'Vélos accrochés à une station, forme courte'
+      description: Exemple au § 5.2. `403 role.not.allowed` au client token Android, accepté avec celui du site.
       x-status: live
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -1127,6 +1425,8 @@ paths:
       tags: [Stations et vélos]
       operationId: checkDeparture
       summary: 'Contrôle de départ à une position, sens de `valid` inconnu'
+      description: |-
+        `{ "valid": false }` à la position exacte de la station 2002 (30/12/2026) ; ce que `valid` contrôle est inconnu.
       x-status: live
       parameters:
         - { name: latitude, in: query, schema: { type: number } }
@@ -1145,6 +1445,8 @@ paths:
       tags: [Stations et vélos]
       operationId: checkArrival
       summary: "Contrôle d'arrivée à une position, sens de `valid` inconnu"
+      description: |-
+        `{ "valid": false }` à la position exacte de la station 2002 (30/12/2026) ; ce que `valid` contrôle est inconnu.
       x-status: live
       parameters:
         - { name: latitude, in: query, schema: { type: number } }
@@ -1163,7 +1465,7 @@ paths:
       tags: [Stations et vélos]
       operationId: findStationByLocation
       summary: 'Station à une position'
-      description: '`404 stations.exception.notfound.error` à la position exacte de la station 2002 (30/12/2026).'
+      description: '`404 stations.exception.notfound.error`, même à la position exacte de la station 2002.'
       x-status: described
       parameters:
         - { name: latitude, in: query, schema: { type: number } }
@@ -1175,19 +1477,41 @@ paths:
           content:
             application/vnd.station.v4+json:
               schema: {}
+      x-server-name: findByLocation
+  /contracts/{contract}/subscriptions/{kiwiId}/email:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: kiwiId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Abonnements]
+      operationId: getSubscriptionEmail
+      summary: Adresse liée à un abonnement
+      description: "Citée par Pikari0 en 2018. À ne pas appeler : elle porterait sur l'adresse d'autrui."
+      x-status: pikari0
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.subscription.v4+json:
+              schema: {}
+            application/vnd.subscription.v5+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /contracts/{contract}/bikes:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
       tags: [Stations et vélos]
       operationId: listBikes
       summary: Vélos d'une station / un vélo / tout le parc
-      description: |
+      description: |-
         `?stationNumber=` -> vélos garés dans la station (c'est de là que viennent `bikeNumber`/`standNumber` du
         déverrouillage). `?number=` -> un vélo (tableau à 1 élément). Sans filtre -> **tout le parc** (17 652
         entrées, ~1,3 Mo, tous statuts). Un `User-Agent` littéralement `node` est bloqué par le WAF (403).
         `v4` (site web) est un sur-ensemble de `v3` (app mobile officielle) : mêmes champs, plus
         `lastTripDateTime`, `lastControlDateTime`, `nextCheck`, `lastRevisionDateTime`, `nextReview`,
         `isReserved` et `energySource` (comparé le 24/09/2026).
+
+        Statuts : § 8.
       x-status: live
       parameters:
         - { name: stationNumber, in: query, schema: { type: integer }, example: 2002 }
@@ -1212,14 +1536,15 @@ paths:
                 type: array
                 items: { $ref: '#/components/schemas/Bike' }
                 description: >-
-                  `v5` répond aussi `200` (balayage du 29/10/2026 : `v1`–`v5` acceptés, `v6` → `406`).
-                  Ses ajouts éventuels sur `v4` n'ont pas été relevés ; aucun client officiel ne la demande.
+                  `v5` répond aussi `200` (balayage du 29/10/2026 : `v1`–`v5` acceptés, `v6` → `406`). Ses ajouts éventuels sur `v4` n'ont pas été relevés ; aucun client officiel ne la demande.
+      x-also: [decompiled]
   /contracts/{contract}/bikes/ratings:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
       tags: [Stations et vélos]
       operationId: getBikeRatings
       summary: 'Notes de vélos (exige `Accept: application/vnd.bikes.v4+json`, sinon 415/406)'
+      description: '`[]` observé.'
       x-status: live
       parameters:
         - { name: id, in: query, schema: { type: string } }
@@ -1240,6 +1565,8 @@ paths:
       tags: [Stations et vélos]
       operationId: getBike
       summary: 'Un vélo, par numéro ou par UUID'
+      description: |-
+        Un objet et non un tableau. Accepte le numéro ou l'`id` (UUID) ; `415` sans `Accept: application/vnd.bikes.v4+json`.
       x-status: live
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -1257,6 +1584,8 @@ paths:
       tags: [Stations et vélos]
       operationId: getBikeRating
       summary: "Note d'un vélo, par numéro seulement"
+      description: |-
+        Le numéro seulement (`404` avec l'UUID) ; même `Accept` obligatoire que `GET /bikes/{bikeNumber}`.
       x-status: live
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -1281,7 +1610,8 @@ paths:
       tags: [Stations et vélos]
       operationId: rateBike
       summary: 'Noter un vélo sans passer par un trajet'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: |-
+        Note un vélo sans passer par un trajet ; l'app utilise `/trips/{tripId}/rate` (§ 5.6). Effet réel possible : ne l'appelez pas pour voir.
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -1307,6 +1637,7 @@ paths:
               schema: {}
             application/vnd.bikes.v5+json:
               schema: {}
+      x-server-name: [create, rate]
   /contracts/{contract}/bikes/search:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -1314,7 +1645,7 @@ paths:
       tags: [Stations et vélos]
       operationId: searchBikes
       summary: 'Rechercher des vélos'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: Recherche, critères inconnus.
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -1340,6 +1671,57 @@ paths:
               schema: {}
             application/vnd.bikes.v5+json:
               schema: {}
+      x-server-name: search
+  /contracts/{contract}/bikemodels:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    get:
+      tags: [Contrat]
+      operationId: listBikeModels
+      summary: Modèles de vélo en location longue durée (« MyVélo'v »)
+      x-status: observed
+      parameters:
+        - { name: isValid, in: query, schema: { type: boolean } }
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+      x-also: [decompiled]
+  /contracts/{contract}/bikemodels/{bikeModelId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: bikeModelId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Contrat]
+      operationId: getBikeModel
+      summary: Un modèle de vélo
+      x-status: live
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /contracts/{contract}/bikemodels/{bikeModelId}/picture:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: bikeModelId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Contrat]
+      operationId: getBikeModelPicture
+      summary: Image d'un modèle de vélo
+      x-status: declared
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /contracts/{contract}/gbfs/gbfs.json:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
@@ -1385,6 +1767,7 @@ paths:
       x-status: live
       responses:
         '200': { description: OK, content: { application/json: { schema: { type: object } } } }
+      x-also: [decompiled]
   /contracts/{contract}/gbfs/v2/{file}:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1434,6 +1817,24 @@ paths:
             application/json:
               schema: { type: string, format: uuid }
         '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+      x-also: [decompiled]
+  /contracts/{contract}/accounts/{email}/read:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: email, in: path, required: true, schema: { type: string } }
+    head:
+      tags: [Compte]
+      operationId: headAccountRead
+      summary: Contrôle de droit de lecture (supposé)
+      description: "Contrôle de droit de lecture, d'après son nom. Le serveur ne décrit que `HEAD`."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      x-server-name: headRead
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
   /contracts/{contract}/accounts/{accountId}:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1443,9 +1844,7 @@ paths:
       operationId: getAccount
       summary: Profil complet
       description: >-
-        Répond `403` (page HTML, sans `code`) pour un compte supprimé, quand une session Keycloak
-        simplement fermée garde `200` : de quoi savoir après coup si `ACCOUNT_UNSUBSCRIBE` a abouti
-        (doc § 6.5, relevé du 30/10/2026). Un access token expiré donne le même `403`.
+        Répond `403` (page HTML, sans `code`) pour un compte supprimé, quand une session Keycloak simplement fermée garde `200` : de quoi savoir après coup si `ACCOUNT_UNSUBSCRIBE` a abouti (doc § 6.5, relevé du 30/10/2026). Un access token expiré donne le même `403`.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: observed
       responses:
@@ -1455,6 +1854,7 @@ paths:
             application/vnd.account.v4+json:
               schema: { $ref: '#/components/schemas/Account' }
         '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+      x-also: [decompiled]
     patch:
       tags: [Compte]
       operationId: patchAccount
@@ -1503,6 +1903,20 @@ paths:
           content:
             application/vnd.account.v4+json:
               schema: { $ref: '#/components/schemas/Account' }
+      x-also: [decompiled]
+    delete:
+      tags: [Compte]
+      operationId: deleteAccount
+      summary: Supprimer le compte
+      description: |-
+        Citée par Pikari0 avec l'adresse à la place de l'identifiant. La voie actuelle est le process `ACCOUNT_UNSUBSCRIBE` (§ 6.5).
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: pikari0
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
   /contracts/{contract}/accounts/{accountId}/alerts:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1540,6 +1954,7 @@ paths:
                     key: { type: string }
                     isBlockingStatus: { type: boolean }
                     blockingStatus: { type: boolean }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/cgau:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1548,6 +1963,8 @@ paths:
       tags: [Compte]
       operationId: getAccountCgau
       summary: État d'acceptation des CGU
+      description: |-
+        `vlsCgauValidated`, `vldCgauValidated`, `parkingCgauValidated`. L'app Android 3.6.1 envoie `Accept: application/vnd.account.v4+json` (`ug/a.g`).
       security: [{ Taknv1: [], Identity: [] }]
       x-status: observed
       responses:
@@ -1563,6 +1980,7 @@ paths:
                   vlsCgauValidated: { type: boolean }
                   vldCgauValidated: { type: boolean }
                   parkingCgauValidated: { type: boolean }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/offers:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1583,6 +2001,7 @@ paths:
           content:
             application/vnd.account.v4+json:
               schema: { type: array, items: { type: integer } }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/offerGroups/{groupId}/offers:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1619,6 +2038,7 @@ paths:
                             BATTERY_SUBSCRIPTION_INELIGIBLE,
                           ],
                       }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/devices:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1627,6 +2047,8 @@ paths:
       tags: [Compte]
       operationId: registerDevice
       summary: Enregistrer le token push (au login)
+      description: |-
+        Pas de `GET` sur cette ressource : le serveur ne décrit que `POST` et `DELETE` (30/12/2026), et non le `GET` cité par Pikari0 en 2018.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: observed
       requestBody: { $ref: '#/components/requestBodies/Device' }
@@ -1634,6 +2056,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ForbiddenIdentity' }
         '200': { description: Echo du corps }
+      x-also: [decompiled]
     delete:
       tags: [Compte]
       operationId: unregisterDevice
@@ -1645,6 +2068,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ForbiddenIdentity' }
         '200': { description: Echo du corps }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/devices/account:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -1653,7 +2077,7 @@ paths:
       tags: [Compte]
       operationId: unregisterAllDevices
       summary: 'Retirer tous les tokens push du compte'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Retire tous les tokens push du compte. Effet réel possible : ne l'appelez pas pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -1664,6 +2088,7 @@ paths:
           content:
             application/vnd.message.v2+json:
               schema: {}
+      x-server-name: unregisterDevicesByAccount
   /contracts/{contract}/accounts/{accountId}/cases:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -1672,7 +2097,7 @@ paths:
       tags: [Compte]
       operationId: listCases
       summary: 'Dossiers du compte, sans doute ceux du service client'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: Sans doute les dossiers ouverts au service client.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       parameters:
@@ -1686,6 +2111,7 @@ paths:
           content:
             application/vnd.account.v4+json:
               schema: {}
+      x-server-name: getCases
   /contracts/{contract}/accounts/{accountId}/user:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -1694,7 +2120,7 @@ paths:
       tags: [Compte]
       operationId: getIdentityProviderAccount
       summary: 'Informations du compte côté Keycloak'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: Informations du compte côté Keycloak.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -1705,6 +2131,7 @@ paths:
           content:
             application/vnd.account.v4+json:
               schema: {}
+      x-server-name: getIdentityProviderAccountInfo
   /contracts/{contract}/accounts/{accountId}/users/mail:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -1713,7 +2140,7 @@ paths:
       tags: [Compte]
       operationId: changeUserEmail
       summary: "Changer l'adresse de connexion"
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Change l'adresse de connexion. Effet réel possible : ne l'appelez pas pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       requestBody:
@@ -1725,6 +2152,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ForbiddenIdentity' }
         '200': { description: Forme inconnue }
+      x-server-name: changeUserEmail
   /contracts/{contract}/accounts/{accountId}/users/password:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -1733,7 +2161,7 @@ paths:
       tags: [Compte]
       operationId: updatePassword
       summary: 'Changer le code secret'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Change le code secret. Effet réel possible : ne l'appelez pas pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       requestBody:
@@ -1745,6 +2173,7 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ForbiddenIdentity' }
         '200': { description: Forme inconnue }
+      x-server-name: updatePassword
   /contracts/{contract}/accounts/{accountId}/users/reset:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -1753,13 +2182,14 @@ paths:
       tags: [Compte]
       operationId: sendUpdatePasswordMail
       summary: 'Envoyer un e-mail de réinitialisation'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Envoie un e-mail de réinitialisation. Effet réel possible : ne l'appelez pas pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ForbiddenIdentity' }
         '200': { description: Forme inconnue }
+      x-server-name: sendUpdatePasswordMail
   /contracts/{contract}/accounts/{accountId}/tempAccesses:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -1768,7 +2198,7 @@ paths:
       tags: [Compte]
       operationId: createTempAccess
       summary: 'Créer un accès temporaire'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Accès temporaire ; la lecture citée en 2018 est `GET /tempAccesses/{phoneNumber}`. Effet réel possible : ne l'appelez pas pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       requestBody:
@@ -1788,6 +2218,7 @@ paths:
               schema: {}
             application/vnd.account.v4+json:
               schema: {}
+      x-server-name: post
   /contracts/{contract}/accounts/{accountId}/stationbookmarks/{stationNumber}:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1797,7 +2228,10 @@ paths:
       tags: [Compte]
       operationId: addStationBookmark
       summary: Ajouter une station favorite
-      description: L'app Android 3.6.1 écrit le chemin avec un slash final, `/stationbookmarks/{stationNumber}/` (`qi/m`).
+      description: |-
+        L'app Android 3.6.1 écrit le chemin avec un slash final, `/stationbookmarks/{stationNumber}/` (`qi/m`).
+
+        `200` avec le numéro de la station, `2002` par exemple.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: live
       responses:
@@ -1806,16 +2240,19 @@ paths:
         '200':
           description: Le numéro de station
           content: { application/vnd.account.v4+json: { schema: { type: integer } } }
+      x-also: [decompiled]
     delete:
       tags: [Compte]
       operationId: removeStationBookmark
       summary: Retirer une station favorite
+      description: '`204 No Content`.'
       security: [{ Taknv1: [], Identity: [] }]
       x-status: live
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ForbiddenIdentity' }
         '204': { description: No Content }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/bookings:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1839,6 +2276,7 @@ paths:
           content:
             application/booking+json:
               schema: { type: array, items: { $ref: '#/components/schemas/Booking' } }
+      x-also: [decompiled]
     post:
       tags: [Compte]
       operationId: createBooking
@@ -1869,10 +2307,7 @@ paths:
               schema: { $ref: '#/components/schemas/Booking' }
         '400':
           description: >-
-            Vélo déjà réservé par un autre usager (observé le 06/10/2026) :
-            `booking.exception.bike.already.reserved`, « The requested bike is already reserved ».
-            Réservation déjà en cours sur le compte (observé le 12/10/2026, une seule
-            réservation à la fois) : `bookings.exception.not.authorized`, « The booking is not authorized ».
+            Vélo déjà réservé par un autre usager (observé le 06/10/2026) : `booking.exception.bike.already.reserved`, « The requested bike is already reserved ». Réservation déjà en cours sur le compte (observé le 12/10/2026, une seule réservation à la fois) : `bookings.exception.not.authorized`, « The booking is not authorized ».
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
@@ -1885,11 +2320,13 @@ paths:
       tags: [Compte]
       operationId: uploadDocument
       summary: Téléverser un justificatif
-      description: |
+      description: |-
         Appelé par le site dès qu'un fichier est choisi à l'étape « Justificatifs », avant l'achat, et
         par l'app Android 3.6.1 (`qi/d.c`). Le `documentId` rendu part ensuite dans le process de
         souscription : `proofs: [{ type: <typeReference>, documentId: "<[Format:java.util.UUID]>…" }]`
         (doc § 4.4 et § 6.2). Non exercé : relu dans le bundle du site et dans l'APK le 28/10/2026.
+
+        Multipart : une part `attachment` (un fichier), plus `lifeTime=44640000` sur le site ; réponse `{ documentId }`.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: decompiled
       requestBody:
@@ -1922,11 +2359,15 @@ paths:
               schema:
                 type: object
                 properties: { documentId: { type: string, format: uuid } }
+      x-also: [declared]
     delete:
       tags: [Compte]
       operationId: deleteDocuments
       summary: Retirer des justificatifs téléversés
-      description: Le site l'appelle quand on retire un fichier avant l'achat ; l'app Android 3.6.1 aussi (`qi/d.b`).
+      description: |-
+        Le site l'appelle quand on retire un fichier avant l'achat ; l'app Android 3.6.1 aussi (`qi/d.b`).
+
+        Corps `{ "documentIds": ["…"] }`, `Content-Type: application/vnd.document.v3+json`.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: decompiled
       requestBody:
@@ -1940,6 +2381,28 @@ paths:
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+      x-also: [declared]
+  /contracts/{contract}/accounts/{accountId}/documents/{documentId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { name: documentId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Compte]
+      operationId: getAccountDocument
+      summary: Document lié au compte
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: declared
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.document.v2+json:
+              schema: {}
+            application/vnd.document.v3+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
   /contracts/{contract}/accounts/{accountId}/mail:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -1948,10 +2411,12 @@ paths:
       tags: [Compte]
       operationId: sendSupportMessage
       summary: Écrire au service client (« J'ai besoin d'aide »), pièces jointes comprises
-      description: |
+      description: |-
         Ouvert depuis un abonnement, un paiement ou un trajet, sur le site comme dans l'app Android 3.6.1
         (`qi/e.a`, `Accept: multipart/form-data`). C'est aussi la voie pour envoyer un justificatif après
         l'achat. Non exercé : relu dans le bundle du site et dans l'APK le 28/10/2026.
+
+        Multipart : `complaintType` (`SUBSCRIPTION`, `PAYMENT`, `TRIP`, `PARKING`), `message`, une part `attachments` par fichier, et selon l'écran `subscriptionId`, `tripId`, `transactionId`, `date`, `amount`, `status` (l'app ajoute `parkingId`, `parkingNumber`, `parkingName`).
       security: [{ Taknv1: [], Identity: [] }]
       x-status: decompiled
       requestBody:
@@ -1982,6 +2447,7 @@ paths:
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+      x-also: [declared, vlskit]
 
   # ---------------------------------------------------------------- Offres et badges
   /contracts/{contract}/offers:
@@ -1998,6 +2464,7 @@ paths:
           content:
             application/vnd.offer.v2+json:
               schema: { type: array, items: { $ref: '#/components/schemas/Offer' } }
+      x-also: [decompiled]
   /contracts/{contract}/offers/{offerId}:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2014,6 +2481,7 @@ paths:
           content:
             application/vnd.offer.v2+json:
               schema: { $ref: '#/components/schemas/Offer' }
+      x-also: [decompiled]
   /contracts/{contract}/offers/{offerId}/price:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -2022,7 +2490,7 @@ paths:
       tags: [Offres et badges]
       operationId: getOfferPrice
       summary: 'Prix calculé (`GET` -> 405)'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: Prix calculé, corps de forme inconnue ; `GET` -> `405`.
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -2036,6 +2504,29 @@ paths:
           content:
             application/vnd.offer.v2+json:
               schema: {}
+      x-server-name: getPrice
+  /contracts/{contract}/offers/{offerId}/packages:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/offerId' }
+    post:
+      tags: [Offres et badges]
+      operationId: quoteOfferPackage
+      summary: Devis d'une offre, sans supplément ni badge
+      description: 'Corps `PackageOptions` ; variantes du devis : § 5.4.'
+      x-status: decompiled
+      requestBody:
+        description: Forme non relevée.
+        content:
+          application/json:
+            schema: {}
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /contracts/{contract}/offers/{offerId}/reports:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -2044,7 +2535,8 @@ paths:
       tags: [Offres et badges]
       operationId: sendOfferApplication
       summary: 'Envoyer sans doute un dossier de souscription'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: |-
+        Envoie sans doute un dossier de souscription, et non un reçu. Le site déclarait la route sans qu'on l'ait vue servir. Ne l'appelez pas pour voir.
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -2058,6 +2550,8 @@ paths:
           content:
             application/json:
               schema: {}
+      x-also: [declared]
+      x-server-name: sendOfferApplication
   /contracts/{contract}/offers/{offerId}/supplements:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2076,6 +2570,7 @@ paths:
             description: OK,
             content: { application/json: { schema: { type: array, items: { type: object } } } },
           }
+      x-also: [decompiled]
   /contracts/{contract}/offers/{offerId}/supplements/badges/{badgeId}/packages:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2085,11 +2580,13 @@ paths:
       tags: [Offres et badges]
       operationId: quoteOffer
       summary: Devis / pré-achat d'une offre pour un badge (ne débite pas)
-      description: |
+      description: |-
         L'app le rappelle à chaque changement de date de début. Le débit intervient dans le process
         `SHORT_TERM_SUBSCRIPTION_V2` (§ 6.1). L'app iOS y joint `Identity` ; l'app Android 3.6.1 non (pas de
         segment `accounts` dans le chemin), avec le corps `OfferSupplements` entier, `null` compris, en
         `application/json; charset=UTF-8` et sans `Accept` (`ul/b`, `fl/a`).
+
+        Parcours complet : § 6.1.
       security: [{ Taknv1: [] }, { Taknv1: [], Identity: [] }]
       x-status: observed
       requestBody:
@@ -2119,6 +2616,91 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Package' }
+      x-also: [decompiled]
+  /contracts/{contract}/offers/{offerId}/supplements/{supplementId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/offerId' }
+      - { name: supplementId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Offres et badges]
+      operationId: getOfferSupplement
+      summary: Un supplément d'une offre
+      x-status: declared
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /contracts/{contract}/offers/{offerId}/supplements/{supplementId}/items:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/offerId' }
+      - { name: supplementId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Offres et badges]
+      operationId: listOfferSupplementItems
+      summary: Articles d'un supplément
+      x-status: declared
+      parameters:
+        - { name: isValid, in: query, schema: { type: boolean } }
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+      x-also: [decompiled]
+  /contracts/{contract}/offers/{offerId}/supplements/packages:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/offerId' }
+    post:
+      tags: [Offres et badges]
+      operationId: quoteOfferSupplements
+      summary: Devis d'une offre, sans badge
+      description: Équivalent du devis avec badge pour les offres VU et VLD. Corps `OfferSupplements`.
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: declared
+      requestBody:
+        description: Forme non relevée.
+        content:
+          application/json:
+            schema: {}
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+      x-also: [decompiled]
+  /contracts/{contract}/offers/{offerId}/badges/{badgeId}/packages:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/offerId' }
+      - { $ref: '#/components/parameters/badgeId' }
+    post:
+      tags: [Offres et badges]
+      operationId: quoteOfferBadge
+      summary: Devis d'une offre pour un badge, sans supplément
+      description: 'Corps `PackageOptions` ; variantes du devis : § 5.4.'
+      x-status: decompiled
+      requestBody:
+        description: Forme non relevée.
+        content:
+          application/json:
+            schema: {}
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /contracts/{contract}/offerGroups:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
@@ -2147,6 +2729,7 @@ paths:
                     platforms: { type: array, items: { type: string } }
                     offerIds: { type: array, items: { type: integer } }
                     position: { type: integer }
+      x-also: [decompiled]
   /contracts/{contract}/offerGroups/{groupId}:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -2192,6 +2775,24 @@ paths:
           content:
             application/vnd.offer.v2+json:
               schema: { type: array, items: { $ref: '#/components/schemas/Offer' } }
+      x-also: [decompiled]
+  /contracts/{contract}/offerGroups/{groupId}/picture:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/groupId' }
+    get:
+      tags: [Offres et badges]
+      operationId: getOfferGroupPicture
+      summary: Image d'un groupe d'offres
+      description: '`404 document.exception.notfound` sur Lyon.'
+      x-status: observed
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.offer.v2+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
   /contracts/{contract}/badges/{badgeId}:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2208,6 +2809,7 @@ paths:
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Badge' }
+      x-also: [decompiled]
   /contracts/{contract}/badges/{badgeId}/logo:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2233,6 +2835,7 @@ paths:
                     type: object
                     properties:
                       { id: { type: integer }, content: { type: string, contentEncoding: base64 } }
+      x-also: [decompiled]
 
   /contracts/{contract}/cards/search:
     parameters: [{ $ref: '#/components/parameters/contract' }]
@@ -2240,11 +2843,13 @@ paths:
       tags: [Offres et badges]
       operationId: searchPartnerCard
       summary: Vérifier qu'une carte partenaire existe au nom du titulaire
-      description: |
+      description: |-
         Appelé par l'étape « numéro de carte » du site, qui n'apparaît que pour un badge `EXTERNAL`
         commandable (`canBeOrdered`) ou une offre `PARKING` ; aucune offre de Lyon ne remplit ces
         conditions au 28/10/2026. Si la carte existe, le process reçoit `semitanBadgeId`,
         `semitanFirstname`, `semitanLastname` et `semitanBirthdate` (doc § 6.2).
+
+        `404` = carte inconnue ; `500` sans les bons paramètres ; `502` à Lyon (30/10/2026).
       x-status: declared
       parameters:
         - {
@@ -2274,7 +2879,8 @@ paths:
       tags: [Offres et badges]
       operationId: bindCard
       summary: 'Associer sans doute une carte'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: |-
+        Associe sans doute une carte ; voir `POST /cards` (§ 5.4). Effet réel possible : ne l'appelez pas pour voir.
       x-status: described
       requestBody:
         description: Forme inconnue.
@@ -2288,13 +2894,14 @@ paths:
           content:
             application/vnd.card.v3+json:
               schema: {}
+      x-server-name: bind
   /contracts/{contract}/cards:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     post:
       tags: [Offres et badges]
       operationId: cardAction
       summary: Activer / associer une carte partenaire (CardAction)
-      description: |
+      description: |-
         Route de `model/cards/CardAction` lue dans l'APK Android 3.6.1 (sans appelant : code mort côté
         app), confirmée en direct par son en-tête `Allow: DELETE, POST, OPTIONS` (un `GET` renvoie `405`).
         Seul `application/vnd.card.v3+json` est accepté (`v1`, `v2`, `cards.v3` → `415`).
@@ -2302,7 +2909,10 @@ paths:
         (il n'a aucun rôle `cards`) ; **couple web → `404`** — son rôle `cards:read` (§ 3.1) suffit à
         franchir le contrôle d'accès de `POST`, l'échec est métier (l'ASSOCIATION exige une vraie carte /
         un contexte de compte). Le site ne l'expose nulle part à Lyon (§ 6.2). Forme du succès non observée.
+
+        Corps `CardAction` (noms Jackson) : `cardAction` ∈ `ACTIVATE`, `ASSOCIATION`, `DEACTIVATE` ; `cardType` ∈ `OWNER`, `EXTERNAL`, `TICKET` ; `offerId`, `cardId`, `cardNumber`, `prefix`, `comment`, `printedRfidTicket`, `reversedCardNumber` ; réponse `{ cardState, cardErrorMessage }`. Refait le 30/10/2026 avec un corps correct et un vrai numéro TCL : toujours `404 cards.exception.notfound.card`. Le mur n'est donc pas la forme du corps mais la résolution de la carte (lookup Semitan absent à Lyon, ou contexte de compte manquant sans `Identity`).
       x-status: warn-live
+      x-also: [decompiled]
       security: [{ Taknv1: [] }]
       requestBody:
         content:
@@ -2324,12 +2934,33 @@ paths:
         même au couple web** (`403 role.not.allowed`, testé le 29/10/2026) : il exige un rôle `cards`
         d'écriture absent des trois couples publics ; le couple mobile aussi `403`.
       x-status: live
+      x-also: [decompiled]
       security: [{ Taknv1: [] }]
       responses:
         '403':
           {
             description: "`role.not.allowed` — aucun couple public (mobile ni web) ne porte le rôle d'écriture `cards`",
           }
+  /contracts/{contract}/contents:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    get:
+      tags: [Contrat]
+      operationId: listContents
+      summary: Contenus éditoriaux HTML
+      description: |-
+        `?contentType=` filtre. Réponse : `[{ id, locale, contentType, contractName, object (HTML), createdAt, lastEditionAt… }]`. Types de Lyon : `LEGAL_NOTICE`, `PRIVACY_POLICY`, `ACCESSIBILITY_REPORT_WEB`, `ACCESSIBILITY_REPORT_IOS`, `ACCESSIBILITY_REPORT_ANDROID`, `INV_DETAILS`, `JUSTIF_ABO`.
+      x-status: live
+      parameters:
+        - { name: contentType, in: query, schema: { type: string } }
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+      x-also: [decompiled]
 
   # ---------------------------------------------------------------- Abonnements
   /contracts/{contract}/accounts/{accountId}/subscriptions:
@@ -2387,6 +3018,7 @@ paths:
           content:
             application/vnd.subscription.v6+json:
               schema: { type: array, items: { $ref: '#/components/schemas/Subscription' } }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2406,6 +3038,28 @@ paths:
           content:
             application/vnd.subscription.v6+json:
               schema: { $ref: '#/components/schemas/Subscription' }
+      x-also: [decompiled]
+    patch:
+      tags: [Abonnements]
+      operationId: updateSubscription
+      summary: Modifier l'auto-renouvellement
+      description: Citée par Pikari0 en 2018.
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: pikari0
+      requestBody:
+        description: Forme non relevée.
+        content:
+          application/vnd.subscription.v6+json:
+            schema: {}
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.subscription.v6+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/statuses:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2425,6 +3079,27 @@ paths:
           content:
             application/vnd.subscription.v6+json:
               schema: { type: array, items: { $ref: '#/components/schemas/SubscriptionStatus' } }
+      x-also: [decompiled]
+  /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/statuses/{status}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { $ref: '#/components/parameters/subscriptionId' }
+      - { name: status, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Abonnements]
+      operationId: getSubscriptionStatus
+      summary: Un statut d'un abonnement
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: declared
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.subscription.v6+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
   /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/periods/{periodId}/reports:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2448,6 +3123,7 @@ paths:
               schema: { $ref: '#/components/schemas/TranslatedDocument' }
             application/pdf:
               schema: { type: string, contentEncoding: binary }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/periods:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -2457,7 +3133,7 @@ paths:
       tags: [Abonnements]
       operationId: createPeriod
       summary: 'Créer une période'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Crée une période. Effet réel possible : ne l'appelez pas pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       requestBody:
@@ -2477,6 +3153,7 @@ paths:
               schema: {}
             application/vnd.subscription.v5+json:
               schema: {}
+      x-server-name: create
   /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/promocode/associate:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -2486,7 +3163,7 @@ paths:
       tags: [Abonnements]
       operationId: associatePromocode
       summary: 'Associer un code promotionnel'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Associe un code promotionnel. Effet réel possible : ne l'appelez pas pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       requestBody:
@@ -2502,6 +3179,7 @@ paths:
           content:
             application/vnd.subscription.v6+json:
               schema: {}
+      x-server-name: associatePromocode
   /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/offers:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -2511,7 +3189,7 @@ paths:
       tags: [Abonnements]
       operationId: listSubscriptionRenewalOffers
       summary: 'Offres de renouvellement (Pikari0, 2018)'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: Offres de renouvellement ; déjà citée par Pikari0 en 2018.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       parameters:
@@ -2526,6 +3204,7 @@ paths:
               schema: {}
             application/vnd.offer.v2+json:
               schema: {}
+      x-server-name: getOffersRenewSubscription
   /contracts/{contract}/accounts/{accountId}/periods/{periodId}:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -2535,7 +3214,7 @@ paths:
       tags: [Abonnements]
       operationId: getPeriod
       summary: 'Une période'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: Une période ; la liste est au § 5.5.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -2546,6 +3225,7 @@ paths:
           content:
             application/vnd.subscription.v5+json:
               schema: {}
+      x-server-name: findOne
   /contracts/{contract}/accounts/{accountId}/periods:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2578,6 +3258,7 @@ paths:
           content:
             application/json:
               schema: { type: array, items: { type: object } }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/renewaloffers:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2587,6 +3268,7 @@ paths:
       tags: [Abonnements]
       operationId: listRenewalOffers
       summary: Offres de renouvellement possibles
+      description: '`Accept: application/vnd.renewalOffer.v2+json`.'
       security: [{ Taknv1: [], Identity: [] }]
       x-status: declared
       responses:
@@ -2601,6 +3283,48 @@ paths:
                   { schema: { type: array, items: { type: object } } },
               },
           }
+      x-also: [decompiled]
+  /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/rentbike:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { $ref: '#/components/parameters/subscriptionId' }
+    get:
+      tags: [Abonnements]
+      operationId: getSubscriptionRentBike
+      summary: Une location est-elle en cours ? (booléen)
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: declared
+      x-also: [pikari0]
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.subscription.v6+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+  /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/receipts:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { $ref: '#/components/parameters/subscriptionId' }
+    get:
+      tags: [Abonnements]
+      operationId: listSubscriptionReceipts
+      summary: Reçu, forme de 2018
+      description: Voir `POST .../periods/{periodId}/reports`. 404 de routage au relevé du 30/12/2026.
+      security: [{ Taknv1: [], Identity: [] }]
+      deprecated: true
+      x-status: pikari0
+      x-not-served: 2026-12-30
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '404':
+          description: 404 de routage au relevé du 30/12/2026
 
   # ---------------------------------------------------------------- Trajets et statistiques
   /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/trips:
@@ -2639,8 +3363,7 @@ paths:
         '403': { $ref: '#/components/responses/ForbiddenIdentity' }
         '200':
           description: >-
-            Ordre transmis. Seul `OK` libère le vélo ; `ABORT`, `NOK`, `TIME_OUT` (le point d'attache n'a pas répondu)
-            et `NOT_CONNECTED` (aucun vélo sur le point d'attache) sont des échecs rendus avec ce même `200`.
+            Ordre transmis. Seul `OK` libère le vélo ; `ABORT`, `NOK`, `TIME_OUT` (le point d'attache n'a pas répondu) et `NOT_CONNECTED` (aucun vélo sur le point d'attache) sont des échecs rendus avec ce même `200`.
           content:
             application/vnd.trip.v5+json:
               schema:
@@ -2652,22 +3375,28 @@ paths:
                     examples: [OK]
         '4XX':
           description: >-
-            Refus métier, lu dans l'app Android et jamais capturé (statut exact inconnu) :
-            `trips.exception.invalid.customer.maxBikesRented` (un autre trajet est en cours),
-            `kiwi.exception.customer.rent.time.limit` (délai entre deux courses non écoulé),
-            `kiwi.exception.customer.insuffisant.right` (abonnement hors validité),
-            `kiwi.exception.customer.paymentmode.not.valid` (moyen de paiement à mettre à jour),
-            `kiwi.exception.no.release.bike` (problème technique), `trips.exception.invalid.customer.credit`.
-            `400 trips.exception.release.already.requested` (observé les 20 et 21/11/2026, traduit par l'app
-            à partir de la 3.7.1) : une libération du compte a été demandée il y a moins de 60 s environ,
-            qu'elle ait abouti (`OK`) ou non (`NOK`) ; un refus ne prolonge pas ce délai.
-            Observé hors de cette liste : `404 trips.exception.bookings.already.reserved` (« Bike reserved
-            by another user »), vélo `AVAILABLE` à `isReserved: true` réservé par un autre usager (06/10/2026),
-            et le même code sur un vélo réservé par le compte lui-même, réservation en cours et même abonnement
-            (22/10/2026, cause inconnue côté serveur).
+            Refus métier, lu dans l'app Android et jamais capturé (statut exact inconnu) : `trips.exception.invalid.customer.maxBikesRented` (un autre trajet est en cours), `kiwi.exception.customer.rent.time.limit` (délai entre deux courses non écoulé), `kiwi.exception.customer.insuffisant.right` (abonnement hors validité), `kiwi.exception.customer.paymentmode.not.valid` (moyen de paiement à mettre à jour), `kiwi.exception.no.release.bike` (problème technique), `trips.exception.invalid.customer.credit`. `400 trips.exception.release.already.requested` (observé les 20 et 21/11/2026, traduit par l'app à partir de la 3.7.1) : une libération du compte a été demandée il y a moins de 60 s environ, qu'elle ait abouti (`OK`) ou non (`NOK`) ; un refus ne prolonge pas ce délai. Observé hors de cette liste : `404 trips.exception.bookings.already.reserved` (« Bike reserved by another user »), vélo `AVAILABLE` à `isReserved: true` réservé par un autre usager (06/10/2026), et le même code sur un vélo réservé par le compte lui-même, réservation en cours et même abonnement (22/10/2026, cause inconnue côté serveur).
           content:
             application/json:
               schema: { $ref: '#/components/schemas/Error' }
+      x-also: [decompiled]
+    get:
+      tags: [Trajets et statistiques]
+      operationId: listSubscriptionTrips
+      summary: Trajets d'un abonnement
+      description: '`200 []` en direct pour un ticket « 1 trajet » échu (15/10/2026) ; liste non vide jamais vue.'
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: pikari0
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.trip.v5+json:
+              schema: {}
+            application/vnd.trip.v6+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
   /contracts/{contract}/accounts/{accountId}/trips/ongoing:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2689,6 +3418,7 @@ paths:
               schema: { type: array, items: { $ref: '#/components/schemas/Trip' } }
             application/vnd.trip.v6+json:
               schema: { type: array, items: { $ref: '#/components/schemas/Trip' } }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/trips:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2697,7 +3427,10 @@ paths:
       tags: [Trajets et statistiques]
       operationId: listTrips
       summary: Historique des trajets (les plus récents en premier)
-      description: "L'app 3.6.1 (sept. 2026) filtre `?status=FINISHED&status=ERROR&status=REVERSED` et demande `application/vnd.trip.v6+json`. Les deux `Accept` et le filtre répondent `200` (vérifié live le 15/09/2026) ; le 15/10/2026, la même liste de trajets est sortie identique en v5 et en v6. **L'historique se dégrade bien avant `anonymization.threshold` (180 j) et `purge.all.trips.threshold` (780 j)** (relevé live du 15/10/2026, tickets « 1 trajet ») : un trajet `FINISHED` de 12 jours sortait sans `movementRef`, `bikeNumber`, `startStation`, `startStand`, `endStation` ni `endStand` (22 champs, quel que soit l'`Accept` ; hypothèse non vérifiée : anonymisation à l'échéance du ticket `ST`), et des trajets d'environ 13 mois ne sortaient plus du tout, avec ou sans filtre, en v6, ni avec `?page=0&size=200`. `GET .../sales?infoType=TRIP` garde en entier les trajets payants, y compris ceux-là ; un trajet sans vente n'est plus retrouvable."
+      description: |-
+        L'app 3.6.1 (sept. 2026) filtre `?status=FINISHED&status=ERROR&status=REVERSED` et demande `application/vnd.trip.v6+json`. Les deux `Accept` et le filtre répondent `200` (vérifié live le 15/09/2026) ; le 15/10/2026, la même liste de trajets est sortie identique en v5 et en v6. **L'historique se dégrade bien avant `anonymization.threshold` (180 j) et `purge.all.trips.threshold` (780 j)** (relevé live du 15/10/2026, tickets « 1 trajet ») : un trajet `FINISHED` de 12 jours sortait sans `movementRef`, `bikeNumber`, `startStation`, `startStand`, `endStation` ni `endStand` (22 champs, quel que soit l'`Accept` ; hypothèse non vérifiée : anonymisation à l'échéance du ticket `ST`), et des trajets d'environ 13 mois ne sortaient plus du tout, avec ou sans filtre, en v6, ni avec `?page=0&size=200`. `GET .../sales?infoType=TRIP` garde en entier les trajets payants, y compris ceux-là ; un trajet sans vente n'est plus retrouvable.
+
+        Un trajet passé peut perdre ses stations, puis disparaître de la liste : § 5.6.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: live
       parameters:
@@ -2739,6 +3472,7 @@ paths:
               schema: { type: array, items: { $ref: '#/components/schemas/Trip' } }
             application/vnd.trip.v6+json:
               schema: { type: array, items: { $ref: '#/components/schemas/Trip' } }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/trips/{tripId}/rate:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2786,7 +3520,7 @@ paths:
       tags: [Trajets et statistiques]
       operationId: getSubscriptionOngoingTrip
       summary: "Trajet en cours d'un abonnement"
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: Trajet en cours d'un abonnement.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -2799,6 +3533,74 @@ paths:
               schema: {}
             application/vnd.trip.v6+json:
               schema: {}
+      x-server-name: findOngoing
+  /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/badges:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { $ref: '#/components/parameters/subscriptionId' }
+    post:
+      tags: [Abonnements]
+      operationId: changeSubscriptionBadge
+      summary: Changer de badge, forme de 2018
+      description: Le front web passe par un process `CHANGE_BADGE` (§ 6). 404 de routage au relevé du 30/12/2026.
+      security: [{ Taknv1: [], Identity: [] }]
+      deprecated: true
+      x-status: pikari0
+      x-not-served: 2026-12-30
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '404':
+          description: 404 de routage au relevé du 30/12/2026
+  /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/balance:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { $ref: '#/components/parameters/subscriptionId' }
+    get:
+      tags: [Paiement]
+      operationId: getSubscriptionBalance
+      summary: Solde par abonnement
+      description: Citée par Pikari0 en 2018.
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: pikari0
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.balance.v1+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+  /contracts/{contract}/accounts/{accountId}/subscriptions/{subscriptionId}/via:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { $ref: '#/components/parameters/subscriptionId' }
+    post:
+      tags: [Abonnements]
+      operationId: askVia
+      summary: « 15 minutes de plus » quand la station d'arrivée est pleine
+      description: Documenté par VLSKit. Corps `{ "stationId" }`.
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: vlskit
+      requestBody:
+        description: Forme non relevée.
+        content:
+          application/vnd.subscription.v6+json:
+            schema: {}
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.subscription.v6+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/trips/{tripId}/resume:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -2808,7 +3610,8 @@ paths:
       tags: [Trajets et statistiques]
       operationId: resumeTrip
       summary: 'Reprendre un trajet'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: |-
+        Reprend un trajet ; lien avec l'arrêt minute (§ 5.10) non établi. Effet réel possible : ne l'appelez pas pour voir.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -2821,6 +3624,7 @@ paths:
               schema: {}
             application/vnd.trip.v6+json:
               schema: {}
+      x-server-name: resumeTrip
   /contracts/{contract}/accounts/{accountId}/trips/{tripId}/reversal:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -2830,7 +3634,8 @@ paths:
       tags: [Trajets et statistiques]
       operationId: reverseTrip
       summary: 'Annuler sans doute un trajet facturé'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: |-
+        Annule sans doute un trajet facturé ; rôle probable : exploitant. Effet réel possible : ne l'appelez pas pour voir.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -2843,6 +3648,69 @@ paths:
               schema: {}
             application/vnd.trip.v6+json:
               schema: {}
+      x-server-name: reversal
+  /contracts/{contract}/accounts/{accountId}/trips/{tripId}/route:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { $ref: '#/components/parameters/tripId' }
+    get:
+      tags: [Trajets et statistiques]
+      operationId: getTripRoute
+      summary: Trace GPS du trajet
+      description: |-
+        GeoJSON ou points, documenté par VLSKit ; l'app officielle enregistre le GPS (`tracking_gps.enabled`).
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: vlskit
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.trip.v5+json:
+              schema: {}
+            application/vnd.trip.v6+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+      x-also: [decompiled]
+    post:
+      tags: [Trajets et statistiques]
+      operationId: sendTripRoute
+      summary: Envoyer la trace GPS du trajet
+      description: Documenté par VLSKit.
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: vlskit
+      requestBody:
+        description: Forme non relevée.
+        content:
+          application/vnd.trip.v5+json:
+            schema: {}
+          application/vnd.trip.v6+json:
+            schema: {}
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+      x-also: [decompiled]
+  /contracts/{contract}/accounts/{accountId}/trips/{tripId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { $ref: '#/components/parameters/tripId' }
+    head:
+      tags: [Trajets et statistiques]
+      operationId: headTrip
+      summary: Existence d'un trajet (supposé)
+      description: "Existence d'un trajet, d'après son nom. Le serveur ne décrit que `HEAD`."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      x-server-name: head
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
   /contracts/{contract}/accounts/{accountId}/stats:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2910,6 +3778,7 @@ paths:
         '404':
           description: '`stats.exception.stats.not.found`, aucun trajet sur la période'
           content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+      x-also: [decompiled]
 
   # ---------------------------------------------------------------- Paiement
   /contracts/{contract}/accounts/{accountId}/payment:
@@ -2940,6 +3809,7 @@ paths:
                   cardExpirationDate: { type: string, format: date }
                   createdAt: { type: string }
                   updatedAt: { type: string }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/balance:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2948,6 +3818,7 @@ paths:
       tags: [Paiement]
       operationId: getBalance
       summary: Solde (centimes)
+      description: '`due`, `dueToControl`, `credit`.'
       security: [{ Taknv1: [], Identity: [] }]
       x-status: observed
       responses:
@@ -2963,6 +3834,25 @@ paths:
                   due: { type: integer }
                   dueToControl: { type: integer }
                   credit: { type: integer }
+      x-also: [decompiled]
+  /contracts/{contract}/accounts/{accountId}/bikemodel:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+    get:
+      tags: [Compte]
+      operationId: getAccountBikeModel
+      summary: Modèle de vélo du compte (location longue durée)
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: declared
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.bikemodel.v1+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
   /contracts/{contract}/accounts/{accountId}/transactions:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -2983,6 +3873,7 @@ paths:
           content:
             application/vnd.transaction.v1+json:
               schema: { type: array, items: { $ref: '#/components/schemas/Transaction' } }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/transactions/{transactionId}:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -3007,6 +3898,29 @@ paths:
                   - type: object
                     properties:
                       sales: { type: array, items: { $ref: '#/components/schemas/Sale' } }
+      x-also: [decompiled]
+  /contracts/{contract}/accounts/{accountId}/transactions/{transactionId}/bill:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { name: transactionId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Paiement]
+      operationId: getTransactionBill
+      summary: Facture PDF
+      description: |-
+        L'app Android (`@Streaming`) et le site (réponse lue en `blob`) l'appellent avec `Content-Type: application/vnd.transaction.v1+json` et sans `Accept` versionné ; `Accept: application/pdf` répond `406`. Jamais capturée. Le reçu d'abonnement passe par `POST .../periods/{periodId}/reports`.
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: warn-live
+      x-also: [decompiled, declared]
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.transaction.v1+pdf:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
   /contracts/{contract}/accounts/{accountId}/sales:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -3050,6 +3964,7 @@ paths:
           content:
             application/vnd.sale.v1+json:
               schema: { type: array, items: { $ref: '#/components/schemas/Sale' } }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/sales/{saleId}:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -3059,7 +3974,7 @@ paths:
       tags: [Paiement]
       operationId: getSale
       summary: 'Une vente'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: Une vente ; la liste est au § 5.7.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -3070,6 +3985,7 @@ paths:
           content:
             application/vnd.sale.v1+json:
               schema: {}
+      x-server-name: findOne
   /contracts/{contract}/accounts/{accountId}/payment/invalidate:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -3078,7 +3994,7 @@ paths:
       tags: [Paiement]
       operationId: invalidatePayment
       summary: 'Invalider sans doute le moyen de paiement'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Invalide sans doute le moyen de paiement. Effet réel possible : ne l'appelez pas pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -3089,6 +4005,27 @@ paths:
           content:
             application/vnd.payment.v3+json:
               schema: {}
+      x-server-name: invalidate
+  /contracts/{contract}/accounts/{accountId}/payment/mandate:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+    get:
+      tags: [Paiement]
+      operationId: getPaymentMandate
+      summary: Mandat SEPA (PDF)
+      description: 404 de routage au relevé du 30/12/2026.
+      security: [{ Taknv1: [], Identity: [] }]
+      deprecated: true
+      x-status: declared
+      x-not-served: 2026-12-30
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+        '404':
+          description: 404 de routage au relevé du 30/12/2026
   /contracts/{contract}/accounts/{accountId}/pay:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -3097,7 +4034,7 @@ paths:
       tags: [Paiement]
       operationId: pay
       summary: 'Payer'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Paiement : débite sans doute. Effet réel possible : ne l'appelez pas pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       requestBody:
@@ -3113,6 +4050,7 @@ paths:
           content:
             application/vnd.pay.v1+json:
               schema: {}
+      x-server-name: pay
   /contracts/{contract}/accounts/{accountId}/pay/payment-infos:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -3121,7 +4059,7 @@ paths:
       tags: [Paiement]
       operationId: getPaymentInfos
       summary: 'Moyen de paiement enregistré'
-      description: 'Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11).'
+      description: Moyen de paiement enregistré.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
@@ -3134,11 +4072,12 @@ paths:
               schema: {}
             application/vnd.pay.v2+json:
               schema: {}
+      x-server-name: find
     post:
       tags: [Paiement]
       operationId: createPaymentInfos
       summary: 'Enregistrer un moyen de paiement'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Moyen de paiement enregistré. Effet réel possible : ne l'appelez pas pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       requestBody:
@@ -3158,17 +4097,46 @@ paths:
               schema: {}
             application/vnd.pay.v2+json:
               schema: {}
+      x-server-name: create
     delete:
       tags: [Paiement]
       operationId: deletePaymentInfos
       summary: 'Supprimer le moyen de paiement'
-      description: "Relevé OPTIONS du 30/12/2026, corps et droits inconnus (doc § 5.11). Effet réel : ne pas l'appeler pour voir."
+      description: "Moyen de paiement enregistré. Effet réel possible : ne l'appelez pas pour voir."
       security: [{ Taknv1: [], Identity: [] }]
       x-status: described
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ForbiddenIdentity' }
         '200': { description: Forme inconnue }
+      x-server-name: delete
+  /contracts/{contract}/accounts/{accountId}/pay/payment-infos/register:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+    post:
+      tags: [Paiement]
+      operationId: registerPaymentInfos
+      summary: Enregistrer les infos de paiement
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: declared
+      requestBody:
+        description: Forme non relevée.
+        content:
+          application/vnd.pay.v2+json:
+            schema: {}
+          application/vnd.pay.v1+json:
+            schema: {}
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.pay.v2+json:
+              schema: {}
+            application/vnd.pay.v1+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
   /contracts/{contract}/accounts/{accountId}/pay/checkout:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -3207,6 +4175,45 @@ paths:
                 properties:
                   id: { type: string }
                   redirectUrl: { type: string, format: uri }
+      x-also: [decompiled]
+  /contracts/{contract}/accounts/{accountId}/parkings/{parkingId}/open:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+      - { name: parkingId, in: path, required: true, schema: { type: string } }
+    post:
+      tags: [Compte]
+      operationId: openParking
+      summary: Ouvrir un parking sécurisé
+      description: Documenté par VLSKit. Action réelle.
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: vlskit
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.parkings.v1+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+      x-also: [decompiled]
+  /contracts/{contract}/accounts/{accountId}/patchMail:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+    head:
+      tags: [Compte]
+      operationId: headAccountPatchMail
+      summary: Contrôle du droit de changer d'adresse (supposé)
+      description: "Contrôle du droit de changer d'adresse, d'après son nom. Le serveur ne décrit que `HEAD`."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      x-server-name: headPatchMail
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
 
   # ---------------------------------------------------------------- Récompenses
   /contracts/{contract}/accounts/{accountId}/rewards:
@@ -3228,10 +4235,12 @@ paths:
         '404':
           description: '`rewards.exception.notfound.account`, compte neuf'
           content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+      x-also: [decompiled]
     patch:
       tags: [Récompenses]
       operationId: patchRewards
       summary: Utilisation automatique des points
+      description: 'Corps `{ "autoSpend": true }` ou `false`.'
       security: [{ Taknv1: [], Identity: [] }]
       x-status: observed
       requestBody:
@@ -3249,6 +4258,7 @@ paths:
           content:
             application/vnd.rewards.v5+json:
               schema: { $ref: '#/components/schemas/Rewards' }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/rewards/history:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -3269,6 +4279,7 @@ paths:
           content:
             application/vnd.rewards.v5+json:
               schema: { $ref: '#/components/schemas/RewardHistoryPage' }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/rewards/consume/promocode:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -3313,6 +4324,7 @@ paths:
                   badgeId: { type: integer, format: int64 }
                   badgeType: { type: string, enum: [EXTERNAL, OWNER, TICKET, NO_BADGE] }
                   rewardsSpent: { type: integer, example: 50 }
+      x-also: [vlskit]
   /contracts/{contract}/rewards/configurations:
     parameters: [{ $ref: '#/components/parameters/contract' }]
     get:
@@ -3352,6 +4364,7 @@ paths:
                     i18nKey: { type: string }
                     enable: { type: boolean }
                     reward: { type: integer }
+      x-also: [decompiled]
   /contracts/{contract}/rewards/configurations/{name}:
     parameters:
       - { $ref: '#/components/parameters/contract' }
@@ -3360,6 +4373,7 @@ paths:
       tags: [Récompenses]
       operationId: getRewardRule
       summary: 'Une règle du programme fidélité'
+      description: 'Par son `name`, lu dans la liste ; `415` sans `Accept: application/vnd.rewards.v5+json`.'
       x-status: live
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
@@ -3392,7 +4406,7 @@ paths:
       tags: [Process]
       operationId: startProcess
       summary: Lancer un process (souscription, paiement, changement de badge...)
-      description: |
+      description: |-
         Certains paramètres sont sérialisés en chaînes **préfixées par un type Java** (§ 4.4) :
         `"<[Format:java.lang.Long]>75171"` (offerId, badgeId, kiwiId, bikeModelId),
         `"<[Format:java.util.Date]>1772562420000"` (startDate, subscriptionStart, timestamp ms),
@@ -3415,6 +4429,8 @@ paths:
         Un `SHORT_TERM_SUBSCRIPTION_V2` peut aussi souscrire le code de
         `POST .../rewards/consume/promocode` (`promocode`, `offerId`, `badgeId`, `badgeType`, `startDate`),
         sans `cgauVersion` : le ticket « Inviter un ami » (📱, jamais exercé).
+
+        Parcours et paramètres : § 6.
       security: [{ Taknv1: [], Identity: [] }]
       x-status: observed
       parameters:
@@ -3490,9 +4506,7 @@ paths:
               suppressionCompte:
                 summary: ACCOUNT_UNSUBSCRIBE (supprimer le compte, § 6.5 ; exercé le 29/10/2026 — définitif)
                 description: >-
-                  Depuis « Mon compte » de l'app Android 3.6.1, la seule plateforme ; depuis son selfcare,
-                  `processOrigin: Selfcare` en plus. `inError` vrai = refus (paiement engagé ou équipement
-                  en location), le compte reste intact.
+                  Depuis « Mon compte » de l'app Android 3.6.1, la seule plateforme ; depuis son selfcare, `processOrigin: Selfcare` en plus. `inError` vrai = refus (paiement engagé ou équipement en location), le compte reste intact.
                 value:
                   type: ACCOUNT_UNSUBSCRIBE
                   parameters:
@@ -3500,10 +4514,7 @@ paths:
               changementSupport:
                 summary: CHANGE_BADGE (changer de support ou remplacer une carte perdue ; lu dans l'APK, jamais exercé)
                 description: >-
-                  Paramètres de `fl/a.h` dans l'app Android 3.6.1. `processOrigin: Selfcare` n'est ajouté que
-                  depuis l'aide de l'app (carte perdue). Prix = `amountReedit` du badge, débité sur la carte
-                  enregistrée s'il dépasse zéro. Une carte partenaire reste en `BADGE_WAITING_ASSOCIATION`
-                  jusqu'à son passage à une borne.
+                  Paramètres de `fl/a.h` dans l'app Android 3.6.1. `processOrigin: Selfcare` n'est ajouté que depuis l'aide de l'app (carte perdue). Prix = `amountReedit` du badge, débité sur la carte enregistrée s'il dépasse zéro. Une carte partenaire reste en `BADGE_WAITING_ASSOCIATION` jusqu'à son passage à une borne.
                 value:
                   type: CHANGE_BADGE
                   parameters:
@@ -3533,6 +4544,7 @@ paths:
           content:
             application/vnd.processes.v2+json:
               schema: { $ref: '#/components/schemas/ProcessResult' }
+      x-also: [decompiled]
   /contracts/{contract}/accounts/{accountId}/processes/{executionId}:
     parameters:
       - $ref: '#/components/parameters/contract'
@@ -3556,16 +4568,272 @@ paths:
           content:
             application/vnd.processes.v2+json:
               schema: { $ref: '#/components/schemas/ProcessResult' }
+      x-also: [pikari0]
     delete:
       tags: [Process]
       operationId: cancelProcess
       summary: Annuler un process, rapporté par Pikari0
       security: [{ Taknv1: [], Identity: [] }]
-      x-status: reported
+      x-status: pikari0
       responses:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/ForbiddenIdentity' }
         '200': { description: OK }
+  /contracts/{contract}/accounts/{accountId}/write:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { $ref: '#/components/parameters/accountId' }
+    head:
+      tags: [Compte]
+      operationId: headAccountWrite
+      summary: Contrôle de droit d'écriture (supposé)
+      description: "Contrôle de droit d'écriture, d'après son nom. Le serveur ne décrit que `HEAD`."
+      security: [{ Taknv1: [], Identity: [] }]
+      x-status: described
+      x-server-name: headWrite
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/ForbiddenIdentity' }
+  /contracts/{contract}/accounts:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    get:
+      tags: [Compte]
+      operationId: listAccounts
+      summary: Liste de comptes
+      description: |-
+        Media-type `application/vnd.account.v3+json` dans le front web, usage back-office probable. À ne pas appeler : elle porterait sur les comptes d'autrui.
+      x-status: declared
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.account.v3+json:
+              schema: {}
+            application/vnd.account.v4+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /contracts/{contract}/proofs/{proofId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: proofId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Contrat]
+      operationId: getProofById
+      summary: Un justificatif, sans langue
+      description: 'Forme lue en direct : `GET /locales/{locale}/proofs/{proofId}`.'
+      x-status: declared
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /contracts/{contract}/proofs/{proofId}/content:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: proofId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Contrat]
+      operationId: getProofContent
+      summary: Contenu d'un justificatif
+      x-status: declared
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+      x-also: [decompiled]
+  /contracts/{contract}/parkings:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    get:
+      tags: [Contrat]
+      operationId: listParkings
+      summary: Parkings vélo sécurisés
+      description: '`[]` sur Lyon.'
+      security: [{ Taknv1: [] }, { Taknv1: [], Identity: [] }]
+      x-status: live
+      parameters:
+        - { name: number, in: query, schema: { type: integer } }
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.parkings.v1+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+      x-also: [decompiled]
+  /contracts/{contract}/parkings/{parkingId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: parkingId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Contrat]
+      operationId: getParking
+      summary: Un parking
+      description: Documenté par VLSKit.
+      security: [{ Taknv1: [] }, { Taknv1: [], Identity: [] }]
+      x-status: vlskit
+      responses:
+        '200':
+          description: Forme non relevée.
+          content:
+            application/vnd.parkings.v1+json:
+              schema: {}
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /contracts/{contract}/parks:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    get:
+      tags: [Contrat]
+      operationId: listParks
+      summary: Parkings, forme non servie
+      description: '`404` en direct. 404 de routage au relevé du 30/12/2026. La route servie est `GET /parkings`.'
+      deprecated: true
+      x-status: warn-live
+      x-not-served: 2026-12-30
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: 404 de routage au relevé du 30/12/2026
+  /contracts/{contract}/migrations:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+    get:
+      tags: [Contrat]
+      operationId: listMigrations
+      summary: Migration VLS1 vers VLS2 (historique)
+      description: 404 de routage au relevé du 30/12/2026.
+      deprecated: true
+      x-status: declared
+      x-not-served: 2026-12-30
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: 404 de routage au relevé du 30/12/2026
+  /contracts/{contract}/migrations/{migrationId}:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: migrationId, in: path, required: true, schema: { type: string } }
+    patch:
+      tags: [Contrat]
+      operationId: updateMigration
+      summary: Modifier une migration (historique)
+      description: 404 de routage au relevé du 30/12/2026.
+      deprecated: true
+      x-status: declared
+      x-not-served: 2026-12-30
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: 404 de routage au relevé du 30/12/2026
+  /contracts/{contract}/migrations/{kiwiId}/login:
+    parameters:
+      - { $ref: '#/components/parameters/contract' }
+      - { name: kiwiId, in: path, required: true, schema: { type: integer } }
+    get:
+      tags: [Contrat]
+      operationId: getMigrationLogin
+      summary: Login d'un ancien abonné (historique)
+      description: 404 de routage au relevé du 30/12/2026.
+      deprecated: true
+      x-status: declared
+      x-not-served: 2026-12-30
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: 404 de routage au relevé du 30/12/2026
+  /documents/{documentId}:
+    parameters:
+      - { name: documentId, in: path, required: true, schema: { type: string } }
+    get:
+      tags: [Contrat]
+      operationId: getRootDocument
+      summary: Document, forme de 2018
+      description: Citée par Pikari0. 404 de routage au relevé du 30/12/2026.
+      deprecated: true
+      x-status: pikari0
+      x-not-served: 2026-12-30
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: 404 de routage au relevé du 30/12/2026
+    post:
+      tags: [Contrat]
+      operationId: postRootDocument
+      summary: Modifier un document, forme de 2018
+      description: |-
+        Le site et l'app Android 3.6.1 passent par le compte : `POST /accounts/{accountId}/documents` (§ 5.3). 404 de routage au relevé du 30/12/2026.
+      deprecated: true
+      x-status: pikari0
+      x-not-served: 2026-12-30
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: 404 de routage au relevé du 30/12/2026
+    delete:
+      tags: [Contrat]
+      operationId: deleteRootDocument
+      summary: Supprimer un document, forme de 2018
+      description: Voir `DELETE /accounts/{accountId}/documents` (§ 5.3). 404 de routage au relevé du 30/12/2026.
+      deprecated: true
+      x-status: pikari0
+      x-not-served: 2026-12-30
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: 404 de routage au relevé du 30/12/2026
+  /documents:
+    post:
+      tags: [Contrat]
+      operationId: createRootDocument
+      summary: Téléverser un document, forme de 2018
+      description: Voir `POST /accounts/{accountId}/documents` (§ 5.3). 404 de routage au relevé du 30/12/2026.
+      deprecated: true
+      x-status: pikari0
+      x-not-served: 2026-12-30
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: 404 de routage au relevé du 30/12/2026
+  /open-data-platform-webapp/vls/v3/stations:
+    get:
+      tags: [Stations et vélos]
+      operationId: listOpenDataStations
+      summary: Proxy open data du site
+      description: |-
+        Déclaré dans le front web ; `404` sur `api.cyclocity.fr` le 30/12/2026. Voir l'open data officiel (§ 10).
+      deprecated: true
+      x-status: declared
+      x-not-served: 2026-12-30
+      responses:
+        '200':
+          description: Forme non relevée.
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: 404 de routage au relevé du 30/12/2026
 
 components:
   securitySchemes:
@@ -3663,12 +4931,7 @@ components:
     CardAction:
       type: object
       description: >-
-        Corps de `POST`/`DELETE /cards` (modèle `model/cards/CardAction` de l'APK Android 3.6.1, sans
-        appelant côté app ; noms des champs = annotations Jackson). Le couple web (`cards:read`) franchit
-        le contrôle d'accès de `POST`, mais renvoie `404 cards.exception.notfound.card`. Refait le 30/10/2026
-        avec le corps correct (`cardAction`, `cardType: EXTERNAL`, `offerId: 160`, vrai numéro TCL) → toujours
-        le même `404` : le mur est la **résolution de la carte** (lookup Semitan absent à Lyon — cf. `cards/search`
-        → `502` — et/ou pas de contexte compte sans `Identity`), pas la forme du corps. Succès non observé.
+        Corps de `POST`/`DELETE /cards` (modèle `model/cards/CardAction` de l'APK Android 3.6.1, sans appelant côté app ; noms des champs = annotations Jackson). Le couple web (`cards:read`) franchit le contrôle d'accès de `POST`, mais renvoie `404 cards.exception.notfound.card`. Refait le 30/10/2026 avec le corps correct (`cardAction`, `cardType: EXTERNAL`, `offerId: 160`, vrai numéro TCL) → toujours le même `404` : le mur est la **résolution de la carte** (lookup Semitan absent à Lyon — cf. `cards/search` → `502` — et/ou pas de contexte compte sans `Identity`), pas la forme du corps. Succès non observé.
       properties:
         cardAction:
           type: string
@@ -3835,8 +5098,7 @@ components:
         overflow:
           type: boolean
           description: >-
-            Station virtuelle (débordement) : des vélos peuvent être rendus hors bornette, dans la zone `shape`.
-            Aucune à Lyon au 24/09/2026, où la feature `overflow.enabled` vaut `false`.
+            Station virtuelle (débordement) : des vélos peuvent être rendus hors bornette, dans la zone `shape`. Aucune à Lyon au 24/09/2026, où la feature `overflow.enabled` vaut `false`.
         availabilities:
           type: object
           properties:
@@ -4276,8 +5538,7 @@ components:
     ReleaseBikeRequest:
       type: object
       description: >-
-        Corps de `POST .../subscriptions/{subscriptionId}/trips` (doc § 5.6), dans l'ordre de l'app
-        Android 3.6.1. Les trois nombres sont nullables : `standNumber` manque pour un vélo de station virtuelle.
+        Corps de `POST .../subscriptions/{subscriptionId}/trips` (doc § 5.6), dans l'ordre de l'app Android 3.6.1. Les trois nombres sont nullables : `standNumber` manque pour un vélo de station virtuelle.
       required: [stationNumber, standNumber, bikeNumber, typeFrom]
       properties:
         stationNumber: { type: integer, examples: [2002] }
@@ -4473,9 +5734,7 @@ components:
         parameters:
           type: object
           description: >-
-            Paramètres obligatoires selon le type (§ 6) ; identifiants sérialisés avec préfixe de type (§ 4.4).
-            Une souscription du site peut aussi porter `orderCard`, `proofs: [{ type, documentId }]`,
-            `badgeDisplayRef` et `semitanBadgeId` / `semitanFirstname` / `semitanLastname` / `semitanBirthdate` (doc § 6.2).
+            Paramètres obligatoires selon le type (§ 6) ; identifiants sérialisés avec préfixe de type (§ 4.4). Une souscription du site peut aussi porter `orderCard`, `proofs: [{ type, documentId }]`, `badgeDisplayRef` et `semitanBadgeId` / `semitanFirstname` / `semitanLastname` / `semitanBirthdate` (doc § 6.2).
           additionalProperties: true
 
     ProcessResult:
